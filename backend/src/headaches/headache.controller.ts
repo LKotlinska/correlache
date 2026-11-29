@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Param, ParseUUIDPipe, Put, Delete, HttpCode, HttpStatus, ParseBoolPipe, ParseDatePipe, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Post, Body, Param, ParseUUIDPipe, Put, Delete, HttpCode, HttpStatus, ParseBoolPipe, ParseDatePipe, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { HealthConsentGuard } from '../user/health-consent.guard.js';
 import { User } from '../user/entities/user.entity.js';
@@ -28,11 +28,10 @@ export class HeadacheController {
     @CurrentUser() user: User,
     @Query('from', new ParseDatePipe({ optional: true })) from?: Date,
     @Query('to', new ParseDatePipe({ optional: true })) to?: Date,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
     @Query('withIntakes', new ParseBoolPipe({ optional: true })) withIntakes?: boolean,
   ): Promise<Headache[]> {
     assertOrderedRange(from, to);
-    return await this.headacheService.getHeadaches(user.id, from, to, limit, withIntakes);
+    return await this.headacheService.getHeadaches(user.id, from, to, withIntakes);
   }
 
   @Get(':id')
