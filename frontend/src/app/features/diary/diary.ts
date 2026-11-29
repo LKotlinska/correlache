@@ -10,6 +10,8 @@ import { Workout } from '../../models/workout.model';
 import { Headache } from '../../models/headache.model';
 import { MedicationIntake } from '../../models/medication.model';
 import { MedicationService } from '../../services/medication.service';
+import { UserService } from '../../services/user.service';
+import { HistorySummary } from '../../models/user.model';
 import { INTAKE_EFFECT_LABELS, intakeLabel } from '../../utils/medication';
 import { forkJoin, map } from 'rxjs';
 import { formatDuration } from '../../utils/duration';
@@ -19,13 +21,18 @@ import { ErrorMessage } from '../../components/error-message/error-message';
 
 const WEEKS_PER_PAGE = 4;
 
+/** Whether any headache, workout or dose was logged before `date`. */
+function hasEntriesBefore({ headaches, workouts, intakes }: HistorySummary, date: Date): boolean {
+  return [headaches, workouts, intakes].some(
+    ({ firstStartedAt }) => firstStartedAt !== null && new Date(firstStartedAt) < date,
+  );
+}
+
 interface DiaryPage {
   page: number;
   headaches: Headache[];
   workouts: Workout[];
   intakes: MedicationIntake[];
-  /** Whether anything was logged before this page's first week. */
-  hasEarlier: boolean;
 }
 
 export type DiaryFilter = 'all' | DiaryEntry['kind'];
@@ -71,6 +78,7 @@ export class Diary {
   private headacheService = inject(HeadacheService);
   private workoutService = inject(WorkoutService);
   private medicationService = inject(MedicationService);
+  private userService = inject(UserService);
 
   private currentWeek = startOfWeek(new Date());
 
@@ -91,27 +99,24 @@ export class Diary {
         headaches: this.headacheService.getHeadaches({ from, to }),
         workouts: this.workoutService.getWorkouts({ from, to }),
         intakes: this.medicationService.getIntakes({ from, to }),
-        earlierHeadaches: this.headacheService.getHeadaches({ to: from, limit: 1 }),
-        earlierWorkouts: this.workoutService.getWorkouts({ to: from, limit: 1 }),
-        earlierIntakes: this.medicationService.getIntakes({ to: from, limit: 1 }),
-      }).pipe(
-        map(({ headaches, workouts, intakes, earlierHeadaches, earlierWorkouts, earlierIntakes }): DiaryPage => ({
-          page,
-          headaches,
-          workouts,
-          intakes,
-          hasEarlier: earlierHeadaches.length + earlierWorkouts.length + earlierIntakes.length > 0,
-        })),
-      );
+      }).pipe(map((entries): DiaryPage => ({ page, ...entries })));
     },
   });
+
+  /** First date of each kind of entry, loaded once: it tells whether anything is older than the loaded weeks. */
+  private history = rxResource({ stream: () => this.userService.historySummary() });
 
   /** True only before the first page has loaded, so loading earlier weeks does not blank the list. */
   isInitialLoading = computed(() => this.pages().length === 0 && !this.pageResource.error());
   hasInitialError = computed(() => this.pages().length === 0 && !!this.pageResource.error());
   hasLoadMoreError = computed(() => this.pages().length > 0 && !!this.pageResource.error());
   isLoadingMore = computed(() => this.pageResource.isLoading());
-  hasEarlier = computed(() => this.pages().at(-1)?.hasEarlier ?? false);
+  /** Whether anything was logged before the oldest loaded week. */
+  hasEarlier = computed(() => {
+    const loaded = this.pages().length;
+    if (!loaded || !this.history.hasValue()) return false;
+    return hasEntriesBefore(this.history.value(), this.pageStart(loaded - 1));
+  });
   weeksLoaded = computed(() => this.pages().length * WEEKS_PER_PAGE);
 
   constructor() {
