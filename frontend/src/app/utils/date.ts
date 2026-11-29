@@ -63,10 +63,9 @@ export function weekLabel(monday: Date): string {
   return `${short(monday)} – ${short(sunday)}`;
 }
 
-/** Query params for an optional `from`/`to` range as ISO strings, and an optional `limit`. */
-export function dateRangeParams({ from, to, limit }: { from?: Date; to?: Date; limit?: number }): Record<string, string> {
+/** Query params for an optional `from`/`to` range as ISO strings. */
+export function dateRangeParams({ from, to }: { from?: Date; to?: Date }): Record<string, string> {
   const params: Record<string, string> = {};
-  if (limit) params['limit'] = String(limit);
   if (from) params['from'] = from.toISOString();
   if (to) params['to'] = to.toISOString();
   return params;
