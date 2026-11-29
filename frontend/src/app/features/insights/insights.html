@@ -8,7 +8,7 @@
 
 <mat-form-field class="range-select" appearance="outline" subscriptSizing="dynamic">
   <mat-label>Time range</mat-label>
-  <mat-select [value]="rangeKey()" (selectionChange)="onRangeChange($event.value)">
+  <mat-select [value]="rangeKey()" (selectionChange)="rangeKey.set($event.value)">
     @for (range of ranges; track range.key) {
       <mat-option [value]="range.key">{{ range.label }}</mat-option>
     }

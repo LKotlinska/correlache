@@ -24,7 +24,7 @@ import { HardSessionHeadaches } from './charts/hard-session-headaches/hard-sessi
 import { DataNotice } from './data-notice/data-notice';
 import { Disclaimer } from './disclaimer/disclaimer';
 import { InsightsData } from './insights-data';
-import { DEFAULT_RANGE, RANGES } from './period';
+import { RANGES } from './period';
 import { ProgressSpinner } from '../../components/progress-spinner/progress-spinner';
 
 export type InsightsCategory = 'headaches' | 'workouts' | 'correlations' | 'analysis';
@@ -72,7 +72,6 @@ function loadDismissed(): InsightsCategory[] {
     MuscleBalance,
     ProgressSpinner
 ],
-  providers: [InsightsData],
   selector: 'app-insights',
   styleUrl: './insights.scss',
   templateUrl: './insights.html',
@@ -84,7 +83,7 @@ export class Insights {
 
   filter = signal<InsightsFilter>('all');
 
-  rangeKey = signal(DEFAULT_RANGE.key);
+  rangeKey = this.data.rangeKey;
 
   readiness = this.data.readiness;
 
@@ -116,10 +115,5 @@ export class Insights {
     // Clicking the selected chip would clear the selection; keep the current filter instead
     if (event.value) this.filter.set(event.value);
     else event.source.value = this.filter();
-  }
-
-  onRangeChange(key: string) {
-    this.rangeKey.set(key);
-    this.data.range.set(RANGES.find(r => r.key === key)!.period);
   }
 }

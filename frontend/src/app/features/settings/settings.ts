@@ -131,7 +131,8 @@ export class Settings {
 
   confirmDeleteData() {
     this.accountActions.confirmDeleteData().subscribe(() => {
-      // Medications are the only data this page shows; every other page loads its data again when opened
+      // Medications are the only data this page shows; other pages load theirs again when opened or, like the
+      // cached insights, when EntryChanges reports the delete
       this.medications.reload();
       this.snackBar.open('Your data was deleted', 'Close', { duration: 4000 });
     });

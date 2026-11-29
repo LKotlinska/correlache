@@ -6,8 +6,10 @@ import { UserService } from '../../services/user.service';
 import { Headache } from '../../models/headache.model';
 import { Workout } from '../../models/workout.model';
 import { startOfWeek } from '../../utils/date';
-import { Period, periodLabel, periodStart, DEFAULT_RANGE } from './period';
-import { InsightsCategory } from './insights';
+import { EntryChanges } from '../../services/entry-changes';
+import { Period, periodLabel, periodStart, DEFAULT_RANGE, RANGES } from './period';
+// Type only, to keep the lazily loaded insights page out of the dashboard bundle
+import type { InsightsCategory } from './insights';
 import { Readiness, readiness } from './readiness';
 
 const HOUR_MS = 60 * 60 * 1000;
@@ -29,16 +31,23 @@ export interface ChartPeriod {
 
 /**
  * Data shared by the insights charts. Each source is loaded back to the earliest day a shown chart needs,
- * through `since()`, and loaded again only when a chart needs an earlier day.
+ * through `since()`, and loaded again only when a chart needs an earlier day or the user's entries change.
+ *
+ * Provided by the dashboard rather than the insights page, so switching tabs keeps what was loaded. Opening an
+ * entry form leaves the dashboard, which drops this cache, and `EntryChanges` covers writes made from its tabs.
  */
 @Injectable()
 export class InsightsData {
   private headacheService = inject(HeadacheService);
   private workoutService = inject(WorkoutService);
   private userService = inject(UserService);
+  private entryChanges = inject(EntryChanges);
+
+  /** Key of the range picked for every chart, kept here so the picker shows it again after switching tabs. */
+  rangeKey = signal(DEFAULT_RANGE.key);
 
   /** Period picked for every chart. */
-  range = signal<Period>(DEFAULT_RANGE.period);
+  range = computed<Period>(() => RANGES.find(r => r.key === this.rangeKey())!.period);
 
   /** First day each shown chart needs from each source. */
   private needs = {
@@ -47,18 +56,21 @@ export class InsightsData {
   };
 
   headaches = rxResource({
-    params: this.loadFrom('headaches'),
+    params: this.loadParams('headaches'),
     // With doses, as headache patterns need them.
-    stream: ({ params: from }) => this.headacheService.getHeadaches({ from: new Date(from) }, true),
+    stream: ({ params: { from } }) => this.headacheService.getHeadaches({ from: new Date(from) }, true),
   });
 
   workouts = rxResource({
-    params: this.loadFrom('workouts'),
-    stream: ({ params: from }) => this.workoutService.getWorkouts({ from: new Date(from) }),
+    params: this.loadParams('workouts'),
+    stream: ({ params: { from } }) => this.workoutService.getWorkouts({ from: new Date(from) }),
   });
 
   /** Counts and first dates of all entries, to tell whether there is enough history for the charts to mean something. */
-  private history = rxResource({ stream: () => this.userService.historySummary() });
+  private history = rxResource({
+    params: () => this.entryChanges.version(),
+    stream: () => this.userService.historySummary(),
+  });
 
   /** How ready each category is, or undefined while the entries load. */
   readiness = computed<Record<InsightsCategory, Readiness> | undefined>(() => {
@@ -94,12 +106,11 @@ export class InsightsData {
    * counting whole weeks or months.
    */
   chartPeriod(align: 'day' | 'week' | 'month' = 'day'): ChartPeriod {
-    const period = this.range.asReadonly();
     return {
-      period,
-      label: computed(() => periodLabel(period())),
+      period: this.range,
+      label: computed(() => periodLabel(this.range())),
       start: computed(() => {
-        const start = periodStart(period());
+        const start = periodStart(this.range());
         if (align === 'week') return startOfWeek(start);
         if (align === 'month') return new Date(start.getFullYear(), start.getMonth(), 1);
         return start;
@@ -147,6 +158,18 @@ export class InsightsData {
       }
       return { linked, hasPending };
     });
+  }
+
+  /**
+   * Params loading `source` from the earliest day the shown charts need, again whenever the user's entries change.
+   * Undefined, so nothing loads, until a chart needs the source.
+   */
+  private loadParams(source: keyof Loaded) {
+    const from = this.loadFrom(source);
+    return () => {
+      const day = from();
+      return day === undefined ? undefined : { from: day, version: this.entryChanges.version() };
+    };
   }
 
   /**
