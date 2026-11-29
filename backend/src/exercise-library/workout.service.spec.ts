@@ -136,4 +136,36 @@ describe('WorkoutService', () => {
       await expect(service.remove('user-1', 'w-1')).rejects.toBeInstanceOf(NotFoundException);
     });
   });
+
+  describe('getExercises', () => {
+    const libraryRow = {
+      id: 7,
+      name: 'Bench press',
+      imageName: null,
+      gifName: null,
+      equipment: { id: 1, name: 'Barbell' },
+      bodyPart: { id: 2, name: 'Chest' },
+      muscles: [],
+    };
+
+    it('loads the library once and shares it between calls', async () => {
+      exerciseRepo.find.mockResolvedValue([libraryRow]);
+
+      const [first, second] = await Promise.all([service.getExercises(), service.getExercises()]);
+      const third = await service.getExercises();
+
+      expect(exerciseRepo.find).toHaveBeenCalledTimes(1);
+      expect(first).toEqual([expect.objectContaining({ id: 7, name: 'Bench press' })]);
+      expect(second).toBe(first);
+      expect(third).toBe(first);
+    });
+
+    it('does not cache a failed load, so the next call retries', async () => {
+      exerciseRepo.find.mockRejectedValueOnce(new Error('connection lost')).mockResolvedValue([libraryRow]);
+
+      await expect(service.getExercises()).rejects.toThrow('connection lost');
+      await expect(service.getExercises()).resolves.toHaveLength(1);
+      expect(exerciseRepo.find).toHaveBeenCalledTimes(2);
+    });
+  });
 });

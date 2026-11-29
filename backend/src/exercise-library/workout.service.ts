@@ -99,7 +99,19 @@ export class WorkoutService {
     }
   }
 
-  async getExercises(): Promise<ExerciseDto[]> {
+  /** The library, built once per server start, as only seeding changes it. Restart the app after reseeding it. */
+  private exercises?: Promise<ExerciseDto[]>;
+
+  /** The whole exercise library, cached; a failed load is not kept, so the next call retries. */
+  getExercises(): Promise<ExerciseDto[]> {
+    this.exercises ??= this.loadExercises().catch((error: unknown) => {
+      this.exercises = undefined;
+      throw error;
+    });
+    return this.exercises;
+  }
+
+  private async loadExercises(): Promise<ExerciseDto[]> {
     const exercises = await this.exerciseRepo.find({
       relations: { equipment: true, bodyPart: true, muscles: { muscle: { muscleGroup: true } } },
     });
@@ -120,8 +132,8 @@ export class WorkoutService {
     }));
   }
 
-  /** The user's workouts, newest first, optionally limited to those started from `from` (inclusive) until `to` (exclusive), and to at most `limit` of them. */
-  async getWorkouts(userId: string, from?: Date, to?: Date, limit?: number): Promise<Workout[]> {
+  /** The user's workouts, newest first, optionally limited to those started from `from` (inclusive) until `to` (exclusive). */
+  async getWorkouts(userId: string, from?: Date, to?: Date): Promise<Workout[]> {
   return await this.workoutRepo.find({
       where: { userId, ...startedWithin(from, to) },
       relations: { exercises: { sets: true } },
@@ -129,7 +141,6 @@ export class WorkoutService {
         startedAt: 'DESC',
         exercises: { order: 'ASC', sets: { order: 'ASC' } },
       },
-      take: limit,
     });
   }
 

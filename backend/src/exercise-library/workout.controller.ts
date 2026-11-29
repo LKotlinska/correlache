@@ -1,4 +1,4 @@
-import { Controller, Get, Post, Body, Put, Param, Delete, ParseUUIDPipe, HttpCode, HttpStatus, ParseDatePipe, ParseIntPipe, Query, UseGuards } from '@nestjs/common';
+import { Controller, Get, Header, Post, Body, Put, Param, Delete, ParseUUIDPipe, HttpCode, HttpStatus, ParseDatePipe, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { HealthConsentGuard } from '../user/health-consent.guard.js';
 import { User } from '../user/entities/user.entity.js';
@@ -18,7 +18,9 @@ export class WorkoutController {
     return this.workoutService.create(user.id, createWorkoutDto);
   }
 
+  /** Rarely changes, so the browser may reuse it for a day. Private, as only signed-in users may fetch it. */
   @Get('exercises')
+  @Header('Cache-Control', 'private, max-age=86400')
   async getExercises(): Promise<ExerciseDto[]> {
     return await this.workoutService.getExercises();
   }
@@ -28,10 +30,9 @@ export class WorkoutController {
     @CurrentUser() user: User,
     @Query('from', new ParseDatePipe({ optional: true })) from?: Date,
     @Query('to', new ParseDatePipe({ optional: true })) to?: Date,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ): Promise<Workout[]> {
     assertOrderedRange(from, to);
-    return await this.workoutService.getWorkouts(user.id, from, to, limit);
+    return await this.workoutService.getWorkouts(user.id, from, to);
   }
 
   @Get(':id')
