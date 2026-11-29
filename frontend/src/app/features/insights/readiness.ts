@@ -33,7 +33,11 @@ export function weeksSince(since: number | undefined, now = Date.now()): number 
   return since === undefined ? 0 : Math.max(0, Math.floor((now - since) / WEEK_MS));
 }
 
-export function readiness(category: InsightsCategory, { headaches, workouts }: HistorySummary, now = Date.now()): Readiness {
+export function readiness(
+  category: InsightsCategory,
+  { headaches, workouts }: Pick<HistorySummary, 'headaches' | 'workouts'>,
+  now = Date.now(),
+): Readiness {
   const threshold = THRESHOLDS[category];
   const needed = [
     ...(threshold.headaches ? [headaches.firstStartedAt] : []),

@@ -2,21 +2,24 @@ import { HttpClient, HttpErrorResponse } from '@angular/common/http';
 import { catchError, from, Observable, switchMap, throwError } from 'rxjs';
 import { inject, Service } from '@angular/core';
 import { authUserPayload, CreateUserPayload, HistorySummary, MeResponse } from '../models/user.model';
+import { EntryChanges } from './entry-changes';
+import { handlesUnauthorized } from '../guards/session-expired.interceptor';
 
 @Service()
 export class UserService {
     private http = inject(HttpClient);
+    private entryChanges = inject(EntryChanges);
 
     createUser(payload: CreateUserPayload) {
         return this.http.post('/api/auth/register', payload);
     }
 
     authUser(payload: authUserPayload) {
-        return this.http.post('/api/auth/login', payload);
+        return this.http.post('/api/auth/login', payload, { context: handlesUnauthorized() });
     }
 
     logoutUser() {
-        return this.http.post('/api/auth/logout', null);
+        return this.http.post('/api/auth/logout', null, { context: handlesUnauthorized() });
     }
 
     deleteAccount() {
@@ -24,7 +27,7 @@ export class UserService {
     }
 
     deleteData() {
-        return this.http.delete('/api/user/me/data')
+        return this.entryChanges.notifyAfter(this.http.delete('/api/user/me/data'));
     }
 
     /** Everything stored about the current user, as a JSON file (GDPR art. 15 and 20). */
@@ -34,18 +37,18 @@ export class UserService {
         );
     }
 
-    /** How many headaches and workouts the user has logged and since when, without loading them. */
+    /** How many headaches, workouts and doses the user has logged and since when, without loading them. */
     historySummary() {
         return this.http.get<HistorySummary>('/api/user/me/history');
     }
 
     /** Temporary, for public testing: replaces the user's data with a generated example year. */
     loadExampleData() {
-        return this.http.post<void>('/api/user/me/example-data', null);
+        return this.entryChanges.notifyAfter(this.http.post<void>('/api/user/me/example-data', null));
     }
 
     me() {
-        return this.http.get<MeResponse>('/api/auth/me');
+        return this.http.get<MeResponse>('/api/auth/me', { context: handlesUnauthorized() });
     }
 
     giveConsent() {
@@ -53,7 +56,7 @@ export class UserService {
     }
 
     session() {
-        return this.http.get<{ authenticated: boolean}>('/api/auth/session');
+        return this.http.get<{ authenticated: boolean}>('/api/auth/session', { context: handlesUnauthorized() });
     }
 }
 
