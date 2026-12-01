@@ -1,21 +1,29 @@
 @use '../../../variables' as p;
 
+// A plain row: no background or border, the tone shows only in the icon
 .link-wrapper {
   box-sizing: border-box;
   display: block;
   width: 100%;
-  padding: p.$nav-padding;
+  padding: 0.5rem 0;
   color: p.$text-strong;
-  border: 1px solid transparent;
   border-radius: p.$card-border;
   text-decoration: none;
-  margin: 0.5em 0 ;
+
+  &:hover {
+    background: color-mix(in srgb, currentColor 6%, transparent);
+  }
+
+  &:focus-visible {
+    outline: 2px solid p.$brand-primary;
+    outline-offset: 2px;
+  }
 
   .content {
     display: flex;
     flex-direction: row;
     align-items: center;
-    gap: 0.75em;
+    gap: 0.75rem;
   }
 
   .icon-container {
@@ -23,49 +31,53 @@
     align-items: center;
     justify-content: center;
     flex: none;
-    width: 2.5em;
-    height: 2.5em;
+    width: 2.25rem;
+    height: 2.25rem;
     border-radius: 50%;
   }
 
   .text-container {
     display: flex;
+    flex: 1;
     flex-direction: column;
+    min-width: 0;
+  }
+
+  // Top right, level with the title
+  .time {
+    flex: none;
+    align-self: flex-start;
+    padding-top: 0.125rem;
+    color: p.$outline;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .title {
+    font-size: 0.9375rem;
     font-weight: 500;
+    line-height: 1.25rem;
   }
 
   .line {
-    font-size: 0.875em;
+    overflow: hidden;
+    color: var(--mat-sys-on-surface-variant);
+    font-size: 0.8125rem;
+    line-height: 1.125rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
   }
 
-  // Colors per tone
-  &.headache {
-    background: p.$headache-bg;
-    border-color: p.$headache-border;
-
-    .icon-container {
-      background: p.$headache-icon;
-    }
+  // Icon colour per tone
+  &.headache .icon-container {
+    background: p.$headache-icon;
   }
 
-  &.medication {
-    background: p.$medication-bg;
-    border-color: p.$medication-border;
-
-    .icon-container {
-      background: p.$medication-icon;
-    }
+  &.medication .icon-container {
+    background: p.$medication-icon;
   }
 
-  &.activity {
-    background: p.$workout-bg;
-    border-color: p.$workout-border;
-
-    .icon-container {
-      background: p.$workout-icon;
-    }
+  &.activity .icon-container {
+    background: p.$workout-icon;
   }
 }

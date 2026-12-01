@@ -21,6 +21,8 @@ export class ListItem {
   link = input.required<string | unknown[]>();
   title = input.required<string>();
   tone = input.required<Tone>();
+  /** Shown on the right, such as "14:05" or "14:05 – 15:30". */
+  time = input<string>('');
   line = input<string>('');
   details = input<string[]>([]);
 
