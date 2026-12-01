@@ -56,6 +56,16 @@ export function formatTime(date: Date): string {
   return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 }
 
+/** "Nov 2026". */
+export function monthLabel(date: Date): string {
+  return date.toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' });
+}
+
+/** "THU". */
+export function weekdayShort(date: Date): string {
+  return date.toLocaleDateString(LOCALE, { weekday: 'short' }).toUpperCase();
+}
+
 /** "20 – 26 Oct" for the week starting at `monday`. */
 export function weekLabel(monday: Date): string {
   const sunday = addDays(monday, 6);

@@ -1,0 +1,47 @@
+<div class="nav">
+  <button matIconButton type="button" aria-label="Previous month" [disabled]="!canGoPrev()" (click)="monthChange.emit(-1)">
+    <mat-icon>chevron_left</mat-icon>
+  </button>
+  <h2 class="title" aria-live="polite">{{ title() }}</h2>
+  <button matIconButton type="button" aria-label="Next month" [disabled]="!canGoNext()" (click)="monthChange.emit(1)">
+    <mat-icon>chevron_right</mat-icon>
+  </button>
+</div>
+
+<div class="card">
+  <div class="weekdays" aria-hidden="true">
+    @for (day of weekdays; track $index) {
+      <span>{{ day }}</span>
+    }
+  </div>
+
+  <div class="grid">
+    @for (cell of cells(); track cell.key) {
+      <button
+        type="button"
+        class="cell"
+        [class.outside]="!cell.inMonth"
+        [class.today]="cell.isToday"
+        [class.selected]="cell.isSelected"
+        [disabled]="cell.isFuture"
+        [attr.aria-label]="cell.ariaLabel"
+        [attr.aria-pressed]="cell.isSelected"
+        [attr.aria-current]="cell.isToday ? 'date' : null"
+        (click)="daySelected.emit(cell.date)"
+      >
+        <span class="number">{{ cell.dayNumber }}</span>
+        <span class="marks" aria-hidden="true">
+          @for (kind of cell.kinds; track kind) {
+            <span class="mark" [class]="kind"></span>
+          }
+        </span>
+      </button>
+    }
+  </div>
+
+  <ul class="legend">
+    @for (item of legend; track item.kind) {
+      <li><span class="mark" [class]="item.kind" aria-hidden="true"></span>{{ item.label }}</li>
+    }
+  </ul>
+</div>

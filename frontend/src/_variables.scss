@@ -32,3 +32,8 @@ $medication-icon: light-dark(#cfe8d9, #2a4535);
 $workout-bg: light-dark(#f1f0fa, #24233f);
 $workout-border: light-dark(#cfcff5, #3b3a66);
 $workout-icon: $brand-tint;
+
+// Calendar marks: strong enough to read at 5px on the calendar card
+$headache-mark: light-dark(#d4572f, #ff8a65);
+$medication-mark: light-dark(#2f8a52, #7fcf98);
+$workout-mark: light-dark(#3b6fd1, #7fb0ff);
