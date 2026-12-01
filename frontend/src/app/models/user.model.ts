@@ -16,11 +16,12 @@ export type authUserPayload = Omit<CreateUserPayload, 'name' | 'healthDataConsen
 /** How much of one kind of entry the user has logged. */
 export interface SourceSummary {
     count: number;
-    /** ISO time the earliest entry started, or null when there are none. */
+    /** ISO time the earliest entry started (for a dose: was taken), or null when there are none. */
     firstStartedAt: string | null;
 }
 
 export interface HistorySummary {
     headaches: SourceSummary;
     workouts: SourceSummary;
+    intakes: SourceSummary;
 }

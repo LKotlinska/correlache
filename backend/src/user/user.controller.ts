@@ -34,7 +34,7 @@ export class UserController {
         return data;
     }
 
-    /** How many headaches and workouts the user has logged and since when, without loading them. */
+    /** How many headaches, workouts and doses the user has logged and since when, without loading them. */
     @Get('me/history')
     @UseGuards(HealthConsentGuard)
     history(@CurrentUser() user: User): Promise<HistorySummary> {

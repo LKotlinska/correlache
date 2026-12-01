@@ -6,6 +6,7 @@ import { NavigationEnd, Router, RouterLink, RouterLinkActive, RouterOutlet } fro
 import { filter, map, startWith } from 'rxjs';
 import {MatMenuModule} from '@angular/material/menu';
 import {MatButtonModule} from '@angular/material/button';
+import { InsightsData } from '../../features/insights/insights-data';
 
 const items = [
   { label: 'Diary', icon: 'note_alt', path: 'diary' },
@@ -22,6 +23,8 @@ const EXACT = {
 
 @Component({
   imports: [MatMenuModule, MatButtonModule, MatIconModule, RouterOutlet, RouterLink, RouterLinkActive, MatTabsModule],
+  // Here rather than on the insights page, so its loaded data survives switching tabs. Created on first use only.
+  providers: [InsightsData],
   selector: 'app-dashboard',
   styleUrl: './dashboard.scss',
   templateUrl: './dashboard.html',

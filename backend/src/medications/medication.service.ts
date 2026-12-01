@@ -70,13 +70,12 @@ export class MedicationService {
 
   // Doses
 
-  /** The user's doses, newest first, optionally limited to those taken from `from` (inclusive) until `to` (exclusive), and to at most `limit`. */
-  getIntakes(userId: string, from?: Date, to?: Date, limit?: number): Promise<MedicationIntake[]> {
+  /** The user's doses, newest first, optionally limited to those taken from `from` (inclusive) until `to` (exclusive). */
+  getIntakes(userId: string, from?: Date, to?: Date): Promise<MedicationIntake[]> {
     return this.intakeRepo.find({
       where: { userId, ...takenWithin(from, to) },
       relations: { medication: true },
       order: { takenAt: 'DESC' },
-      take: limit,
     });
   }
 

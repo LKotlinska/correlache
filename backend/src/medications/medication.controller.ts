@@ -1,4 +1,4 @@
-import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseBoolPipe, ParseDatePipe, ParseIntPipe, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
+import { Body, Controller, Delete, Get, HttpCode, HttpStatus, Param, ParseBoolPipe, ParseDatePipe, ParseUUIDPipe, Post, Put, Query, UseGuards } from '@nestjs/common';
 import { CurrentUser } from '@nestjs/authentication';
 import { HealthConsentGuard } from '../user/health-consent.guard.js';
 import { User } from '../user/entities/user.entity.js';
@@ -50,10 +50,9 @@ export class MedicationIntakeController {
     @CurrentUser() user: User,
     @Query('from', new ParseDatePipe({ optional: true })) from?: Date,
     @Query('to', new ParseDatePipe({ optional: true })) to?: Date,
-    @Query('limit', new ParseIntPipe({ optional: true })) limit?: number,
   ): Promise<MedicationIntake[]> {
     assertOrderedRange(from, to);
-    return this.medicationService.getIntakes(user.id, from, to, limit);
+    return this.medicationService.getIntakes(user.id, from, to);
   }
 
   @Get(':id')

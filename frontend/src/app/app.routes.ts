@@ -15,8 +15,9 @@ export const routes: Routes = [
     },
     {
         path: 'user',
+        // Checked once on entering the account, not on every page in it: sessionExpiredInterceptor handles
+        // a session ending later
         canActivate: [authGuard],
-        canActivateChild: [authGuard],
         children: [
             {
                 path: '',
