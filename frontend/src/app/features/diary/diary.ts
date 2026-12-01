@@ -1,9 +1,15 @@
-import { Component, computed, effect, inject, signal, untracked } from '@angular/core';
+import {
+  afterNextRender,
+  Component,
+  computed,
+  DestroyRef,
+  ElementRef,
+  inject,
+  signal,
+  viewChild,
+} from '@angular/core';
 import { HeadacheService } from '../../services/headache.service';
 import { rxResource } from '@angular/core/rxjs-interop';
-import { MatChipListbox, MatChipListboxChange, MatChipOption } from '@angular/material/chips';
-import { MatProgressBar } from '@angular/material/progress-bar';
-import { Button } from '../../components/button/button';
 import { ListItem } from '../../components/list-item/list-item';
 import { WorkoutService } from '../../services/workout.service';
 import { Workout } from '../../models/workout.model';
@@ -15,11 +21,13 @@ import { HistorySummary } from '../../models/user.model';
 import { INTAKE_EFFECT_LABELS, intakeLabel } from '../../utils/medication';
 import { forkJoin, map } from 'rxjs';
 import { formatDuration } from '../../utils/duration';
-import { addDays, dayKey, dayLabel, formatTime, startOfWeek, weekLabel } from '../../utils/date';
+import { dayKey, formatTime, monthLabel, monthStart, weekdayShort } from '../../utils/date';
 import { ProgressSpinner } from '../../components/progress-spinner/progress-spinner';
 import { ErrorMessage } from '../../components/error-message/error-message';
+import { DiaryCalendar, EntryKind } from './diary-calendar/diary-calendar';
 
-const WEEKS_PER_PAGE = 4;
+/** How long after tapping a day the scroll position is left to the smooth scroll instead of moving the selection. */
+const SCROLL_LOCK_MS = 700;
 
 /** Whether any headache, workout or dose was logged before `date`. */
 function hasEntriesBefore({ headaches, workouts, intakes }: HistorySummary, date: Date): boolean {
@@ -28,17 +36,15 @@ function hasEntriesBefore({ headaches, workouts, intakes }: HistorySummary, date
   );
 }
 
-interface DiaryPage {
-  page: number;
+interface DiaryMonth {
+  month: Date;
   headaches: Headache[];
   workouts: Workout[];
   intakes: MedicationIntake[];
 }
 
-export type DiaryFilter = 'all' | DiaryEntry['kind'];
-
 interface DiaryEntry {
-  kind: 'headache' | 'activity' | 'medication';
+  kind: EntryKind;
   id: string;
   title: string;
   line: string;
@@ -47,29 +53,17 @@ interface DiaryEntry {
   startedAt: Date;
 }
 
-interface DiaryDay {
+export interface DiaryDay {
   key: string;
-  label: string;
+  /** "THU". */
+  weekday: string;
+  dayNumber: number;
+  isToday: boolean;
   entries: DiaryEntry[];
 }
 
-interface DiaryWeek {
-  key: string;
-  label: string;
-  isCurrent: boolean;
-  summary: string;
-  days: DiaryDay[];
-}
-
 @Component({
-  imports: [ErrorMessage, 
-    MatChipListbox, 
-    MatChipOption, 
-    MatProgressBar, 
-    Button, 
-    ListItem, 
-    ProgressSpinner, 
-    ProgressSpinner],
+  imports: [ErrorMessage, ListItem, ProgressSpinner, DiaryCalendar],
   selector: 'app-diary',
   styleUrl: './diary.scss',
   templateUrl: './diary.html',
@@ -79,97 +73,131 @@ export class Diary {
   private workoutService = inject(WorkoutService);
   private medicationService = inject(MedicationService);
   private userService = inject(UserService);
+  private host = inject<ElementRef<HTMLElement>>(ElementRef);
+  private destroyRef = inject(DestroyRef);
 
-  private currentWeek = startOfWeek(new Date());
+  private calendarBar = viewChild<ElementRef<HTMLElement>>('calendarBar');
+  private scrollLockedUntil = 0;
 
-  /** Index of the page being loaded; page 0 ends today and each following page is the `WEEKS_PER_PAGE` weeks before it. */
-  private page = signal(0);
+  today = new Date();
 
-  filter = signal<DiaryFilter>('all');
+  /** First day of the month shown. */
+  month = signal(monthStart(0, this.today));
+  /** `dayKey` of the day selected in the calendar. */
+  selected = signal(dayKey(this.today));
 
-  /** Pages loaded so far, kept so that a failed or slow page never blanks what is already shown. */
-  private pages = signal<DiaryPage[]>([]);
+  monthTitle = computed(() => monthLabel(this.month()));
 
-  pageResource = rxResource({
-    params: () => ({ page: this.page() }),
-    stream: ({ params: { page } }) => {
-      const from = this.pageStart(page);
-      const to = page === 0 ? undefined : this.pageStart(page - 1);
+  entriesResource = rxResource({
+    params: () => ({ month: this.month() }),
+    stream: ({ params: { month } }) => {
+      const to = new Date(month.getFullYear(), month.getMonth() + 1, 1);
       return forkJoin({
-        headaches: this.headacheService.getHeadaches({ from, to }),
-        workouts: this.workoutService.getWorkouts({ from, to }),
-        intakes: this.medicationService.getIntakes({ from, to }),
-      }).pipe(map((entries): DiaryPage => ({ page, ...entries })));
+        headaches: this.headacheService.getHeadaches({ from: month, to }),
+        workouts: this.workoutService.getWorkouts({ from: month, to }),
+        intakes: this.medicationService.getIntakes({ from: month, to }),
+      }).pipe(map((entries): DiaryMonth => ({ month, ...entries })));
     },
   });
 
-  /** First date of each kind of entry, loaded once: it tells whether anything is older than the loaded weeks. */
+  /** First date of each kind of entry, loaded once: it tells whether anything is older than the month shown. */
   private history = rxResource({ stream: () => this.userService.historySummary() });
 
-  /** True only before the first page has loaded, so loading earlier weeks does not blank the list. */
-  isInitialLoading = computed(() => this.pages().length === 0 && !this.pageResource.error());
-  hasInitialError = computed(() => this.pages().length === 0 && !!this.pageResource.error());
-  hasLoadMoreError = computed(() => this.pages().length > 0 && !!this.pageResource.error());
-  isLoadingMore = computed(() => this.pageResource.isLoading());
-  /** Whether anything was logged before the oldest loaded week. */
-  hasEarlier = computed(() => {
-    const loaded = this.pages().length;
-    if (!loaded || !this.history.hasValue()) return false;
-    return hasEntriesBefore(this.history.value(), this.pageStart(loaded - 1));
+  /** Entries of the month shown; undefined while it loads or when it failed. */
+  private loaded = computed(() => {
+    if (!this.entriesResource.hasValue()) return undefined;
+    const value = this.entriesResource.value();
+    return value.month === this.month() ? value : undefined;
   });
-  weeksLoaded = computed(() => this.pages().length * WEEKS_PER_PAGE);
+
+  isLoading = computed(() => this.entriesResource.isLoading());
+  hasError = computed(() => !!this.entriesResource.error());
+  isEmpty = computed(() => !!this.loaded() && this.days().length === 0);
+
+  canGoPrev = computed(() => this.history.hasValue() && hasEntriesBefore(this.history.value(), this.month()));
+  canGoNext = computed(() => this.month() < monthStart(0, this.today));
+
+  /** Days of the month with entries, newest first. */
+  days = computed<DiaryDay[]>(() => {
+    const entries = [...this.headacheEntries(), ...this.workoutEntries(), ...this.intakeEntries()]
+      .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
+    return this.groupByDay(entries);
+  });
+
+  /** Kinds logged on each day, for the calendar. */
+  marks = computed(() => new Map(this.days().map((day) => [day.key, new Set(day.entries.map((e) => e.kind))])));
 
   constructor() {
-    effect(() => {
-      if (!this.pageResource.hasValue()) return;
-      const loaded = this.pageResource.value();
-      untracked(() => this.pages.update((pages) => [...pages.slice(0, loaded.page), loaded]));
-    });
+    afterNextRender(() => this.watchLayout());
   }
 
-  weeks = computed<DiaryWeek[]>(() => {
-    const filter = this.filter();
-    const entries = [...this.headacheEntries(), ...this.workoutEntries(), ...this.intakeEntries()]
-      .filter((entry) => filter === 'all' || entry.kind === filter)
-      .sort((a, b) => b.startedAt.getTime() - a.startedAt.getTime());
-    const weeks = new Map<string, { monday: Date; entries: DiaryEntry[] }>();
-    for (const entry of entries) {
-      const monday = startOfWeek(entry.startedAt);
-      const key = dayKey(monday);
-      if (!weeks.has(key)) weeks.set(key, { monday, entries: [] });
-      weeks.get(key)!.entries.push(entry);
-    }
-
-    return [...weeks].map(([key, { monday, entries }]) => ({
-      key,
-      label: weekLabel(monday),
-      isCurrent: key === dayKey(this.currentWeek),
-      summary: this.summarise(entries),
-      days: this.groupByDay(entries),
-    }));
-  });
-
-  onFilterChange(event: MatChipListboxChange) {
-    // Clicking the selected chip would clear the selection; keep the current filter instead
-    if (event.value) this.filter.set(event.value);
-    else event.source.value = this.filter();
+  goToMonth(delta: number) {
+    const current = this.month();
+    const month = new Date(current.getFullYear(), current.getMonth() + delta, 1);
+    this.month.set(month);
+    this.selected.set(dayKey(month.getTime() === monthStart(0, this.today).getTime() ? this.today : month));
+    this.host.nativeElement.scrollIntoView({ block: 'start' });
   }
 
-  loadEarlier() {
-    this.page.set(this.pages().length);
+  selectDay(date: Date) {
+    const key = dayKey(date);
+    this.selected.set(key);
+    const target = this.scrollTarget(key);
+    if (!target) return;
+    this.scrollLockedUntil = Date.now() + SCROLL_LOCK_MS;
+    this.dayElement(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** The day the list scrolls to for `key`: that day, else the nearest earlier day with entries, else the month's oldest one. */
+  scrollTarget(key: string): string | undefined {
+    const keys = this.days().map((day) => day.key);
+    return keys.find((k) => k <= key) ?? keys.at(-1);
   }
 
   retry() {
-    this.pageResource.reload();
+    this.entriesResource.reload();
   }
 
-  /** Monday of the first week on `page`. */
-  private pageStart(page: number): Date {
-    return addDays(this.currentWeek, -7 * (WEEKS_PER_PAGE * (page + 1) - 1));
+  private dayElement(key: string): HTMLElement | null {
+    return this.host.nativeElement.querySelector(`[data-day="${key}"]`);
+  }
+
+  /** Keeps `--calendar-height` in step with the sticky calendar, and the selection in step with the scroll position. */
+  private watchLayout() {
+    const host = this.host.nativeElement;
+    const resize = new ResizeObserver(() => {
+      const bar = this.calendarBar()?.nativeElement;
+      if (bar) host.style.setProperty('--calendar-height', `${bar.offsetHeight}px`);
+    });
+    const bar = this.calendarBar()?.nativeElement;
+    if (bar) resize.observe(bar);
+
+    // Scroll events don't bubble, so listen in the capture phase to hear the page's scroll container
+    const onScroll = () => this.syncSelectionToScroll();
+    document.addEventListener('scroll', onScroll, { capture: true, passive: true });
+
+    this.destroyRef.onDestroy(() => {
+      resize.disconnect();
+      document.removeEventListener('scroll', onScroll, { capture: true });
+    });
+  }
+
+  /** Selects the day at the top of the list, just under the calendar. */
+  private syncSelectionToScroll() {
+    if (Date.now() < this.scrollLockedUntil) return;
+    const bar = this.calendarBar()?.nativeElement;
+    if (!bar) return;
+    const top = bar.getBoundingClientRect().bottom + 12;
+    let current: string | null = null;
+    for (const section of this.host.nativeElement.querySelectorAll<HTMLElement>('[data-day]')) {
+      if (section.getBoundingClientRect().top <= top) current = section.dataset['day'] ?? null;
+      else break;
+    }
+    if (current && current !== this.selected()) this.selected.set(current);
   }
 
   private headacheEntries = computed<DiaryEntry[]>(() =>
-    this.pages().flatMap((p) => p.headaches).map((headache) => ({
+    (this.loaded()?.headaches ?? []).map((headache) => ({
       kind: 'headache',
       id: headache.id,
       title: `Headache - ${headache.painLevel}/10`,
@@ -181,7 +209,7 @@ export class Diary {
   );
 
   private workoutEntries = computed<DiaryEntry[]>(() =>
-    this.pages().flatMap((p) => p.workouts).map((workout) => ({
+    (this.loaded()?.workouts ?? []).map((workout) => ({
       kind: 'activity',
       id: workout.id,
       title: workout.title,
@@ -193,7 +221,7 @@ export class Diary {
   );
 
   private intakeEntries = computed<DiaryEntry[]>(() =>
-    this.pages().flatMap((p) => p.intakes).map((intake) => ({
+    (this.loaded()?.intakes ?? []).map((intake) => ({
       kind: 'medication',
       id: intake.id,
       title: intakeLabel(intake),
@@ -205,25 +233,22 @@ export class Diary {
   );
 
   private groupByDay(entries: DiaryEntry[]): DiaryDay[] {
+    const todayKey = dayKey(this.today);
     const days = new Map<string, DiaryDay>();
     for (const entry of entries) {
       const key = dayKey(entry.startedAt);
-      if (!days.has(key)) days.set(key, { key, label: dayLabel(entry.startedAt), entries: [] });
+      if (!days.has(key)) {
+        days.set(key, {
+          key,
+          weekday: weekdayShort(entry.startedAt),
+          dayNumber: entry.startedAt.getDate(),
+          isToday: key === todayKey,
+          entries: [],
+        });
+      }
       days.get(key)!.entries.push(entry);
     }
     return [...days.values()];
-  }
-
-  private summarise(entries: DiaryEntry[]): string {
-    const count = (kind: DiaryEntry['kind']) => entries.filter((e) => e.kind === kind).length;
-    const workouts = count('activity');
-    const headaches = count('headache');
-    const doses = count('medication');
-    return [
-      workouts && `${workouts} ${workouts === 1 ? 'workout' : 'workouts'}`,
-      headaches && `${headaches} ${headaches === 1 ? 'headache' : 'headaches'}`,
-      doses && `${doses} ${doses === 1 ? 'dose' : 'doses'}`,
-    ].filter(Boolean).join(' · ');
   }
 
   /** "14:05" or, when it has ended, "14:05 – 15:30". */
