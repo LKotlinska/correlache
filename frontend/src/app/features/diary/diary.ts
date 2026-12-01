@@ -47,6 +47,8 @@ interface DiaryEntry {
   kind: EntryKind;
   id: string;
   title: string;
+  /** Shown on the right: "14:05" or "14:05 – 15:30". */
+  time: string;
   line: string;
   details: string[];
   link: string[];
@@ -201,7 +203,8 @@ export class Diary {
       kind: 'headache',
       id: headache.id,
       title: `Headache - ${headache.painLevel}/10`,
-      line: this.timeRange(headache.startedAt, headache.endedAt),
+      time: this.timeRange(headache.startedAt, headache.endedAt),
+      line: '',
       details: [(headache.locations ?? []).map((l) => l.name).join(', ')].filter(Boolean),
       link: ['/user/headache', headache.id],
       startedAt: new Date(headache.startedAt),
@@ -213,7 +216,8 @@ export class Diary {
       kind: 'activity',
       id: workout.id,
       title: workout.title,
-      line: this.timeAndDuration(workout.startedAt, workout.durationSeconds),
+      time: formatTime(new Date(workout.startedAt)),
+      line: formatDuration(workout.durationSeconds),
       details: [this.workoutDetail(workout)].filter(Boolean),
       link: ['/user/workout', workout.id],
       startedAt: new Date(workout.startedAt),
@@ -225,7 +229,8 @@ export class Diary {
       kind: 'medication',
       id: intake.id,
       title: intakeLabel(intake),
-      line: formatTime(new Date(intake.takenAt)),
+      time: formatTime(new Date(intake.takenAt)),
+      line: '',
       details: [intake.effect ? INTAKE_EFFECT_LABELS[intake.effect] : ''].filter(Boolean),
       link: ['/user/medication', intake.id],
       startedAt: new Date(intake.takenAt),
@@ -255,10 +260,6 @@ export class Diary {
   private timeRange(startedAt: string, endedAt: string | null): string {
     const start = formatTime(new Date(startedAt));
     return endedAt ? `${start} – ${formatTime(new Date(endedAt))}` : start;
-  }
-
-  private timeAndDuration(startedAt: string, seconds: number): string {
-    return [formatTime(new Date(startedAt)), formatDuration(seconds)].filter(Boolean).join(' · ');
   }
 
   private workoutDetail(workout: Workout): string {

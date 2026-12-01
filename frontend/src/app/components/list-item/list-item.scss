@@ -38,8 +38,19 @@
 
   .text-container {
     display: flex;
+    flex: 1;
     flex-direction: column;
     min-width: 0;
+  }
+
+  // Top right, level with the title
+  .time {
+    flex: none;
+    align-self: flex-start;
+    padding-top: 0.125rem;
+    color: p.$outline;
+    font-size: 0.75rem;
+    white-space: nowrap;
   }
 
   .title {

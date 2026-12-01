@@ -12,5 +12,8 @@
         <span class="line">{{ detail }}</span>
       }
     </div>
+    @if (time()) {
+      <span class="time">{{ time() }}</span>
+    }
   </div>
 </a>
