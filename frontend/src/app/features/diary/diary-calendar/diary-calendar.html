@@ -1,14 +1,13 @@
-<div class="nav">
-  <button matIconButton type="button" aria-label="Previous month" [disabled]="!canGoPrev()" (click)="monthChange.emit(-1)">
-    <mat-icon>chevron_left</mat-icon>
-  </button>
-  <h2 class="title" aria-live="polite">{{ title() }}</h2>
-  <button matIconButton type="button" aria-label="Next month" [disabled]="!canGoNext()" (click)="monthChange.emit(1)">
-    <mat-icon>chevron_right</mat-icon>
-  </button>
-</div>
-
 <div class="card">
+  <div class="nav">
+    <h2 class="title" aria-live="polite">{{ title() }}</h2>
+    <button matIconButton type="button" aria-label="Previous month" [disabled]="!canGoPrev()" (click)="monthChange.emit(-1)">
+      <mat-icon>chevron_left</mat-icon>
+    </button>
+    <button matIconButton type="button" aria-label="Next month" [disabled]="!canGoNext()" (click)="monthChange.emit(1)">
+      <mat-icon>chevron_right</mat-icon>
+    </button>
+  </div>
   <div class="weekdays" aria-hidden="true">
     @for (day of weekdays; track $index) {
       <span>{{ day }}</span>

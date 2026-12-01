@@ -56,9 +56,9 @@ export function formatTime(date: Date): string {
   return date.toLocaleTimeString(LOCALE, { hour: '2-digit', minute: '2-digit' });
 }
 
-/** "Nov 2026". */
+/** "November 2026". */
 export function monthLabel(date: Date): string {
-  return date.toLocaleDateString(LOCALE, { month: 'short', year: 'numeric' });
+  return date.toLocaleDateString(LOCALE, { month: 'long', year: 'numeric' });
 }
 
 /** "THU". */

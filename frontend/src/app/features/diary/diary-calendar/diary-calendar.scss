@@ -4,19 +4,18 @@
   display: block;
 }
 
+// Month title on the left, arrows on the right, inside the card
 .nav {
   display: flex;
   align-items: center;
-  justify-content: flex-end;
-  gap: 0.25rem;
-  padding: 0 0.25rem 0.25rem;
+  padding: 0.25rem 0.25rem 0.5rem 0.75rem;
+  color: p.$text-strong;
 
   .title {
+    flex: 1;
     margin: 0;
-    min-width: 4.5rem;
-    font-size: 0.9375rem;
+    font-size: 1rem;
     font-weight: 500;
-    text-align: center;
   }
 }
 
