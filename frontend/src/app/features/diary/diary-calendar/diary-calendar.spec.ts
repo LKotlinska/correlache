@@ -12,7 +12,9 @@ describe('DiaryCalendar', () => {
     selected?: string;
     canGoPrev?: boolean;
     canGoNext?: boolean;
+    expanded?: boolean;
   }) {
+    fixture.componentRef.setInput('expanded', inputs.expanded ?? true);
     fixture.componentRef.setInput('month', inputs.month);
     fixture.componentRef.setInput('today', inputs.today ?? new Date(2026, 10, 29));
     if (inputs.marks) fixture.componentRef.setInput('marks', inputs.marks);
@@ -23,6 +25,9 @@ describe('DiaryCalendar', () => {
   }
 
   const cells = () => [...fixture.nativeElement.querySelectorAll('.cell')] as HTMLButtonElement[];
+  const dayNumbers = () => cells().map((c) => Number(c.querySelector('.number')!.textContent!.trim()));
+  const titleToggle = () => fixture.nativeElement.querySelector('.title button') as HTMLButtonElement;
+  const handle = () => fixture.nativeElement.querySelector('.handle') as HTMLButtonElement;
   const cellFor = (day: number) => cells().find((c) => !c.classList.contains('outside') && c.querySelector('.number')!.textContent!.trim() === String(day))!;
 
   beforeEach(async () => {
@@ -66,7 +71,7 @@ describe('DiaryCalendar', () => {
     component.monthChange.subscribe((m) => moves.push(m));
 
     cellFor(12).click();
-    const [prev, next] = fixture.nativeElement.querySelectorAll('.nav button') as NodeListOf<HTMLButtonElement>;
+    const [prev, next] = fixture.nativeElement.querySelectorAll('.nav > button') as NodeListOf<HTMLButtonElement>;
     prev.click();
 
     expect(days.map((d) => d.getDate())).toEqual([12]);
@@ -78,5 +83,46 @@ describe('DiaryCalendar', () => {
     await render({ month: new Date(2026, 10, 1), selected: '2026-11-12' });
     expect(cellFor(12).classList).toContain('selected');
     expect(cellFor(12).getAttribute('aria-pressed')).toBe('true');
+  });
+
+  it('starts collapsed to the week of the selected day', async () => {
+    fixture.componentRef.setInput('month', new Date(2026, 10, 1));
+    fixture.componentRef.setInput('today', new Date(2026, 10, 29));
+    fixture.componentRef.setInput('selected', '2026-11-12');
+    await fixture.whenStable();
+
+    expect(dayNumbers()).toEqual([9, 10, 11, 12, 13, 14, 15]);
+    expect(fixture.nativeElement.querySelector('.legend')).toBeNull();
+  });
+
+  it('follows the selected day to another week while collapsed', async () => {
+    await render({ month: new Date(2026, 10, 1), selected: '2026-11-12', expanded: false });
+    fixture.componentRef.setInput('selected', '2026-11-18');
+    await fixture.whenStable();
+    expect(dayNumbers()).toEqual([16, 17, 18, 19, 20, 21, 22]);
+  });
+
+  it('shows the week of today when the selected day is not in the grid', async () => {
+    await render({ month: new Date(2026, 10, 1), today: new Date(2026, 10, 20), expanded: false });
+    expect(dayNumbers()).toEqual([16, 17, 18, 19, 20, 21, 22]);
+  });
+
+  it('expands and collapses from the title and the handle', async () => {
+    await render({ month: new Date(2026, 10, 1), selected: '2026-11-12', expanded: false });
+    const changes: boolean[] = [];
+    component.expanded.subscribe((e) => changes.push(e));
+
+    titleToggle().click();
+    await fixture.whenStable();
+    expect(cells().length).toBe(42);
+    expect(titleToggle().getAttribute('aria-expanded')).toBe('true');
+    expect(handle().getAttribute('aria-expanded')).toBe('true');
+    expect(fixture.nativeElement.querySelector('.legend')).not.toBeNull();
+
+    handle().click();
+    await fixture.whenStable();
+    expect(cells().length).toBe(7);
+    expect(titleToggle().getAttribute('aria-expanded')).toBe('false');
+    expect(changes).toEqual([true, false]);
   });
 });

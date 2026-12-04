@@ -3,6 +3,7 @@ import { rxResource } from '@angular/core/rxjs-interop';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { MatProgressBar } from '@angular/material/progress-bar';
+import { MatSlideToggle } from '@angular/material/slide-toggle';
 import { Button } from '../../components/button/button';
 import { Router } from '@angular/router';
 import { MatSnackBar } from '@angular/material/snack-bar';
@@ -17,9 +18,10 @@ import { UserService } from '../../services/user.service';
 import { Medication } from '../../models/medication.model';
 import { MedicationDialog, MedicationDialogData } from '../medications/medication-dialog/medication-dialog';
 import { MEDICATION_CLASS_LABELS, MEDICATION_USE_LABELS } from '../../utils/medication';
+import { Theme } from '../../services/theme';
 
 @Component({
-  imports: [ErrorMessage, MatButtonModule, MatIcon, MatProgressBar],
+  imports: [ErrorMessage, MatButtonModule, MatIcon, MatProgressBar, MatSlideToggle],
   selector: 'app-settings',
   styleUrl: './settings.scss',
   templateUrl: './settings.html',
@@ -31,6 +33,7 @@ export class Settings {
   private dialogService = inject(DialogService);
   private medicationService = inject(MedicationService);
   private userService = inject(UserService);
+  protected theme = inject(Theme);
 
   exporting = signal(false);
   loadingExample = signal(false);

@@ -1,76 +1,113 @@
-import { Component, inject } from '@angular/core';
+import { Component, computed, inject, signal } from '@angular/core';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
-import { MatButtonModule } from '@angular/material/button';
-import { MatDialogModule } from '@angular/material/dialog';
+import { MatIcon } from '@angular/material/icon';
 import { ActivatedRoute, NavigationEnd, Router } from '@angular/router';
 import { filter, first } from 'rxjs';
 import { DialogKey, DialogService } from '../../components/dialog/dialog.service';
 import { SIGN_IN_PARAM, SIGN_IN_REQUIRED } from '../../guards/sign-in-redirect';
-import { MatIcon } from '@angular/material/icon';
-import { MatDividerModule } from '@angular/material/divider';
-import { MatListModule } from '@angular/material/list';
-import { MatSidenav, MatSidenavModule } from '@angular/material/sidenav';
-import { BaseChartDirective } from 'ng2-charts';
-import { ChartData, ChartOptions } from 'chart.js';
-import { baseChartOptions, CHART_COLOR, CHART_COLOR_SECONDARY } from '../../features/insights/chart-defaults';
+import { Theme } from '../../services/theme';
+
+/** Example weeks for the "Workouts vs headaches" preview. */
+const PREVIEW_WEEKS = ['21 Sep', '28 Sep', '5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov', '9 Nov'];
+const PREVIEW_WORKOUTS = [4, 6, 3, 2, 3, 2, 3, 1];
+const PREVIEW_HEADACHES = [1, 2, 2, 1, 2, 0, 0, 1];
+const PREVIEW_MAX = 6;
 
 @Component({
-  imports: [
-    MatButtonModule,
-    MatDialogModule,
-    MatIcon,
-    MatSidenavModule,
-    MatListModule,
-    MatDividerModule,
-    BaseChartDirective,
-  ],
+  imports: [MatIcon],
   selector: 'app-landingpage',
   styleUrl: './landingpage.scss',
   templateUrl: './landingpage.html',
+  host: { '(document:keydown.escape)': 'menuOpen.set(false)' },
 })
 export class Landingpage {
-  /** Example weeks for the "Workouts vs headaches" preview, drawn like the insights chart so it follows the colour scheme. */
-  previewData: ChartData<'bar' | 'line'> = {
-    labels: ['21 Sept', '28 Sept', '5 Oct', '12 Oct', '19 Oct', '26 Oct', '2 Nov', '9 Nov'],
-    datasets: [
-      {
-        type: 'bar',
-        label: 'Workouts',
-        data: [4, 6, 3, 2, 3, 2, 3, 1],
-        backgroundColor: CHART_COLOR,
-        borderRadius: 4,
-        order: 2,
-      },
-      {
-        type: 'line',
-        label: 'Headaches',
-        data: [1, 2, 2, 1, 2, 0, 0, 1],
-        borderColor: CHART_COLOR_SECONDARY,
-        backgroundColor: CHART_COLOR_SECONDARY,
-        pointRadius: 4,
-        tension: 0.3,
-        order: 1,
-      },
-    ],
-  };
-
-  /** Same axes and legend as the insights chart, but static: it's an illustration, not data to inspect. */
-  previewOptions: ChartOptions<'bar' | 'line'> = {
-    ...baseChartOptions,
-    events: [],
-    scales: {
-      x: { grid: { display: false } },
-      y: { beginAtZero: true, ticks: { precision: 0 }, grid: { display: false } },
-    },
-    plugins: {
-      ...baseChartOptions.plugins,
-      legend: { display: true, position: 'bottom', labels: { usePointStyle: true } },
-    },
-  };
-
+  protected theme = inject(Theme);
   private dialogService = inject(DialogService);
   private route = inject(ActivatedRoute);
   private router = inject(Router);
+
+  /** The mobile menu under the header; hidden by CSS on wide screens. */
+  menuOpen = signal(false);
+
+  /** Week shown in the hero's diary card: which days had a workout or a headache. */
+  readonly week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => ({
+    day,
+    date: 2 + i,
+    workout: [true, false, true, false, true, false, false][i],
+    headache: [false, false, true, false, false, true, false][i],
+    selected: i === 2,
+  }));
+
+  readonly personas = [
+    {
+      icon: 'shuffle',
+      quote:
+        '“My headaches never feel quite the same from one day to the next. I want to see what each kind has in common.”',
+      who: 'Varied headaches',
+    },
+    {
+      icon: 'fitness_center',
+      quote:
+        '“I’ve been training for a while now. Do my headaches show up after certain workouts, or is it all in my head?”',
+      who: 'Regular training',
+    },
+    {
+      icon: 'stethoscope',
+      quote: '“I want a clear record of every headache, so I have something to show my doctor.”',
+      who: 'Preparing for a visit',
+    },
+  ];
+
+  readonly steps = [
+    {
+      n: '01',
+      icon: 'bolt',
+      title: 'Log a headache in a few taps',
+      text: 'When it started, how bad it was, where it hurt, triggers, symptoms, what helped and any medication you took.',
+    },
+    {
+      n: '02',
+      icon: 'fitness_center',
+      title: 'Add your training',
+      text: 'Pick from the exercise library and add your sets: weight and reps, time or distance. Muscles worked are tagged for you.',
+    },
+    {
+      n: '03',
+      icon: 'calendar_today',
+      title: 'Watch your diary grow',
+      text: 'Headaches, workouts and medication sit side by side, week by week.',
+    },
+    {
+      n: '04',
+      icon: 'monitoring',
+      title: 'Find your patterns',
+      text: 'See which headache types you match, which exercises stand out, how soon after training they start — and what to try leaving out next.',
+    },
+  ];
+
+  /** Bars of the preview chart, as heights in percent of the plot. */
+  readonly chart = PREVIEW_WEEKS.map((label, i) => ({
+    label,
+    height: (PREVIEW_WORKOUTS[i] / PREVIEW_MAX) * 100,
+  }));
+
+  /** Headache line over the bars, in the SVG's 800 × 190 viewBox (one 100-wide slot per week). */
+  readonly linePoints = PREVIEW_HEADACHES.map(
+    (v, i) => `${(i + 0.5) * 100},${190 - (v / PREVIEW_MAX) * 190}`,
+  ).join(' ');
+
+  /** Week under the pointer in the preview chart, if any. */
+  hovered = signal<number | null>(null);
+  hoverText = computed(() => {
+    const i = this.hovered();
+    if (i === null) return '';
+    const headaches = PREVIEW_HEADACHES[i];
+    return `${PREVIEW_WEEKS[i]}: ${PREVIEW_WORKOUTS[i]} workouts · ${headaches} headache${headaches === 1 ? '' : 's'}`;
+  });
+
+  readonly chartLabel =
+    'Bar and line chart over eight weeks: workouts per week as bars, headaches per week as a line. ' +
+    'The headache line rises in the weeks with more workouts.';
 
   constructor() {
     // An observable, not the snapshot: when authGuard redirects here while the landing page
@@ -87,13 +124,15 @@ export class Landingpage {
   }
 
   /** Closes the menu first (when opened from it), so the dialog takes focus over it. */
-  openDialog(key: DialogKey, menu?: MatSidenav) {
-    menu?.close();
+  openDialog(key: DialogKey) {
+    this.menuOpen.set(false);
     this.dialogService.open(key);
   }
 
-  scrollTo(section: HTMLElement, menu?: MatSidenav) {
-    menu?.close();
+  /** In-page links scroll instead of navigating, so the router doesn't see a "#section" URL. */
+  scrollTo(event: Event, section: HTMLElement) {
+    event.preventDefault();
+    this.menuOpen.set(false);
     section.scrollIntoView({ behavior: 'smooth' });
   }
 

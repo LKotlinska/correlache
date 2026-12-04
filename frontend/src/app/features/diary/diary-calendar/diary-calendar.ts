@@ -1,4 +1,4 @@
-import { Component, computed, input, output } from '@angular/core';
+import { Component, computed, input, model, output } from '@angular/core';
 import { MatButtonModule } from '@angular/material/button';
 import { MatIcon } from '@angular/material/icon';
 import { addDays, dayKey, monthLabel, startOfWeek } from '../../../utils/date';
@@ -42,6 +42,8 @@ export class DiaryCalendar {
   canGoPrev = input(false);
   canGoNext = input(false);
   today = input(new Date());
+  /** Full month when true; otherwise only the week holding the selected day. */
+  expanded = model(false);
 
   monthChange = output<number>();
   daySelected = output<Date>();
@@ -82,6 +84,20 @@ export class DiaryCalendar {
     }
     return cells;
   });
+
+  /** The whole grid, or when collapsed the week of the selected day (else of today, else the first week). */
+  visibleCells = computed<CalendarCell[]>(() => {
+    const cells = this.cells();
+    if (this.expanded()) return cells;
+    let index = cells.findIndex((cell) => cell.isSelected);
+    if (index < 0) index = cells.findIndex((cell) => cell.isToday);
+    const start = Math.max(0, Math.floor(index / 7) * 7);
+    return cells.slice(start, start + 7);
+  });
+
+  toggle() {
+    this.expanded.update((expanded) => !expanded);
+  }
 
   private ariaLabel(date: Date, kinds: EntryKind[]): string {
     const day = date.toLocaleDateString('en-GB', { weekday: 'short', day: 'numeric', month: 'short' });

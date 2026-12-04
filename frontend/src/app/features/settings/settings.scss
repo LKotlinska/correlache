@@ -41,6 +41,21 @@
   }
 }
 
+// Same pill as the list rows, holding a full-width "Dark mode  [switch]" row
+.settings-toggle {
+  padding: 0.5em 1em;
+  border-radius: 1.5em;
+  background: $surface-low;
+  color: $text-strong;
+  font-weight: 500;
+  cursor: pointer;
+  // Text on the left, switch on the right
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
+}
+
 .medication-item {
   display: flex;
   align-items: center;

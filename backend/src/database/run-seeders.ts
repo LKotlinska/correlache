@@ -15,7 +15,8 @@ const dataSource = new DataSource({
 try {
   await dataSource.initialize();
   await runSeeders(dataSource, {
-    seeds: [join(__dirname, 'seeds', '*.seed{.ts,.js}')],
+    // Glob patterns need forward slashes: on Windows the backslashes join() gives read as escapes and match nothing
+    seeds: [join(__dirname, 'seeds', '*.seed{.ts,.js}').replaceAll('\\', '/')],
   });
 } finally {
   if (dataSource.isInitialized) await dataSource.destroy();
