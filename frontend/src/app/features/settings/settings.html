@@ -37,14 +37,15 @@
 </section>
 <section class="settings-section">
   <h2>Appearance</h2>
-  <div class="settings-toggle">
+  <!-- The row lays out the text and the switch itself; clicking the text toggles too -->
+  <div class="settings-toggle" (click)="theme.toggle()">
+    <span id="dark-mode-label">Dark mode</span>
     <mat-slide-toggle
-      labelPosition="before"
+      aria-labelledby="dark-mode-label"
       [checked]="theme.isDark()"
+      (click)="$event.stopPropagation()"
       (change)="theme.set($event.checked ? 'dark' : 'light')"
-    >
-      Dark mode
-    </mat-slide-toggle>
+    />
   </div>
 </section>
 <section class="settings-section">

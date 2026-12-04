@@ -46,24 +46,14 @@
   padding: 0.5em 1em;
   border-radius: 1.5em;
   background: $surface-low;
-
-  .mat-mdc-slide-toggle {
-    display: block;
-  }
-
-  // Label on the left, switch pushed to the right edge. With labelPosition="before" Material
-  // gives the label `margin-left: auto`, which pulls it over to the switch, so reset both margins.
-  ::ng-deep .mat-internal-form-field {
-    width: 100%;
-    justify-content: space-between;
-    > label {
-      margin: 0 auto 0 0;
-      padding: 0 1em 0 0;
-      color: $text-strong;
-      font-weight: 500;
-      cursor: pointer;
-    }
-  }
+  color: $text-strong;
+  font-weight: 500;
+  cursor: pointer;
+  // Text on the left, switch on the right
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1em;
 }
 
 .medication-item {
