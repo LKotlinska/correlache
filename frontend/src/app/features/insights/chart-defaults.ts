@@ -1,4 +1,6 @@
+import { effect, inject } from '@angular/core';
 import { Chart, ChartOptions } from 'chart.js';
+import { Theme } from '../../services/theme';
 
 /** Main bar colour shared by every insights chart. */
 export const CHART_COLOR = '#6d58a8';
@@ -30,16 +32,14 @@ const CHART_THEME = {
 
 /**
  * Canvas charts can't read CSS light-dark(), so point Chart.js's global text and grid colours
- * at the OS colour scheme and redraw open charts when it changes.
+ * at the app's colour scheme and redraw open charts when it changes.
  */
 export function followColorScheme(): void {
-  const query = window.matchMedia('(prefers-color-scheme: dark)');
-  const apply = () => {
-    const theme = query.matches ? CHART_THEME.dark : CHART_THEME.light;
-    Chart.defaults.color = theme.text;
-    Chart.defaults.borderColor = theme.grid;
-    Object.values(Chart.instances).forEach(chart => chart.update());
-  };
-  apply();
-  query.addEventListener('change', apply);
+  const theme = inject(Theme);
+  effect(() => {
+    const colors = CHART_THEME[theme.scheme()];
+    Chart.defaults.color = colors.text;
+    Chart.defaults.borderColor = colors.grid;
+    Object.values(Chart.instances).forEach((chart) => chart.update());
+  });
 }
