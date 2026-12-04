@@ -5,6 +5,7 @@ import {
   DestroyRef,
   ElementRef,
   inject,
+  Injector,
   signal,
   viewChild,
 } from '@angular/core';
@@ -77,6 +78,7 @@ export class Diary {
   private userService = inject(UserService);
   private host = inject<ElementRef<HTMLElement>>(ElementRef);
   private destroyRef = inject(DestroyRef);
+  private injector = inject(Injector);
 
   private calendarBar = viewChild<ElementRef<HTMLElement>>('calendarBar');
   private scrollLockedUntil = 0;
@@ -87,6 +89,8 @@ export class Diary {
   month = signal(monthStart(0, this.today));
   /** `dayKey` of the day selected in the calendar. */
   selected = signal(dayKey(this.today));
+  /** Whether the calendar shows the whole month rather than the selected week. */
+  calendarExpanded = signal(false);
 
   monthTitle = computed(() => monthLabel(this.month()));
 
@@ -148,6 +152,23 @@ export class Diary {
     if (!target) return;
     this.scrollLockedUntil = Date.now() + SCROLL_LOCK_MS;
     this.dayElement(target)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+  }
+
+  /** Expands or collapses the calendar, keeping the selected day at the top of the list as the calendar changes height. */
+  toggleCalendar(expanded: boolean) {
+    this.calendarExpanded.set(expanded);
+    afterNextRender(
+      () => {
+        const target = this.scrollTarget(this.selected());
+        const bar = this.calendarBar()?.nativeElement;
+        if (!target || !bar) return;
+        // Set now rather than waiting for the ResizeObserver, so the scroll lands under the new height
+        this.host.nativeElement.style.setProperty('--calendar-height', `${bar.offsetHeight}px`);
+        this.scrollLockedUntil = Date.now() + SCROLL_LOCK_MS;
+        this.dayElement(target)?.scrollIntoView({ block: 'start' });
+      },
+      { injector: this.injector },
+    );
   }
 
   /** The day the list scrolls to for `key`: that day, else the nearest earlier day with entries, else the month's oldest one. */

@@ -17,6 +17,64 @@
     font-size: 1rem;
     font-weight: 500;
   }
+
+  // Month name + chevron: switches between the week strip and the full month
+  .toggle {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.125rem;
+    margin-left: -0.5rem;
+    padding: 0.375rem 0.25rem 0.375rem 0.5rem;
+    border: none;
+    border-radius: 1rem;
+    background: none;
+    color: inherit;
+    font: inherit;
+    cursor: pointer;
+
+    mat-icon {
+      color: p.$outline;
+    }
+
+    &:hover {
+      background: color-mix(in srgb, currentColor 8%, transparent);
+    }
+
+    &:focus-visible {
+      outline: 2px solid p.$brand-primary;
+    }
+  }
+}
+
+// Grab handle under the grid, the other way to expand or collapse
+.handle {
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  width: 100%;
+  height: 1.5rem;
+  margin-bottom: -0.5rem;
+  padding: 0;
+  border: none;
+  border-radius: 0.75rem;
+  background: none;
+  cursor: pointer;
+
+  .pill {
+    width: 2rem;
+    height: 4px;
+    border-radius: 2px;
+    background: p.$outline;
+    opacity: 0.6;
+  }
+
+  &:hover .pill {
+    opacity: 1;
+  }
+
+  &:focus-visible {
+    outline: 2px solid p.$brand-primary;
+  }
 }
 
 .card {

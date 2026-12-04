@@ -1,6 +1,17 @@
 <div class="card">
   <div class="nav">
-    <h2 class="title" aria-live="polite">{{ title() }}</h2>
+    <h2 class="title">
+      <button
+        type="button"
+        class="toggle"
+        [attr.aria-expanded]="expanded()"
+        [attr.aria-label]="title() + (expanded() ? ', show week' : ', show month')"
+        (click)="toggle()"
+      >
+        <span aria-live="polite">{{ title() }}</span>
+        <mat-icon aria-hidden="true">{{ expanded() ? 'expand_less' : 'expand_more' }}</mat-icon>
+      </button>
+    </h2>
     <button matIconButton type="button" aria-label="Previous month" [disabled]="!canGoPrev()" (click)="monthChange.emit(-1)">
       <mat-icon>chevron_left</mat-icon>
     </button>
@@ -15,7 +26,7 @@
   </div>
 
   <div class="grid">
-    @for (cell of cells(); track cell.key) {
+    @for (cell of visibleCells(); track cell.key) {
       <button
         type="button"
         class="cell"
@@ -38,9 +49,21 @@
     }
   </div>
 
-  <ul class="legend">
-    @for (item of legend; track item.kind) {
-      <li><span class="mark" [class]="item.kind" aria-hidden="true"></span>{{ item.label }}</li>
-    }
-  </ul>
+  @if (expanded()) {
+    <ul class="legend">
+      @for (item of legend; track item.kind) {
+        <li><span class="mark" [class]="item.kind" aria-hidden="true"></span>{{ item.label }}</li>
+      }
+    </ul>
+  }
+
+  <button
+    type="button"
+    class="handle"
+    [attr.aria-expanded]="expanded()"
+    [attr.aria-label]="expanded() ? 'Show week' : 'Show month'"
+    (click)="toggle()"
+  >
+    <span class="pill" aria-hidden="true"></span>
+  </button>
 </div>

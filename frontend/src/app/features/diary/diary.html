@@ -6,6 +6,8 @@
     [canGoPrev]="canGoPrev()"
     [canGoNext]="canGoNext()"
     [today]="today"
+    [expanded]="calendarExpanded()"
+    (expandedChange)="toggleCalendar($event)"
     (monthChange)="goToMonth($event)"
     (daySelected)="selectDay($event)"
   />
