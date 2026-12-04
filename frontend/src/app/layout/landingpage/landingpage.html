@@ -74,11 +74,15 @@
           </span>
           <h1>Headaches have patterns. Find yours.</h1>
           <p class="lead">
-            Log your headaches and workouts in one place, and see what they have in common — week
-            by week.
+            Log your headaches and workouts in one place, and see what they have in common - week by
+            week.
           </p>
           <div class="hero-actions">
-            <button class="btn btn-primary btn-large" type="button" (click)="openDialog('register')">
+            <button
+              class="btn btn-primary btn-large"
+              type="button"
+              (click)="openDialog('register')"
+            >
               Start your diary<mat-icon aria-hidden="true">arrow_forward</mat-icon>
             </button>
             <a class="btn btn-secondary btn-large" href="#how" (click)="scrollTo($event, how)">
@@ -87,8 +91,8 @@
           </div>
           <ul class="perks">
             <li><mat-icon aria-hidden="true">check</mat-icon>Free</li>
-            <li><mat-icon aria-hidden="true">lock</mat-icon>Private by default</li>
-            <li><mat-icon aria-hidden="true">timer</mat-icon>Set up in two minutes</li>
+            <li><mat-icon aria-hidden="true">lock</mat-icon>Private</li>
+            <li><mat-icon aria-hidden="true">timer</mat-icon>Quick to set up</li>
           </ul>
         </div>
 
@@ -117,7 +121,9 @@
             </div>
             <div class="entries">
               <div class="entry">
-                <span class="entry-icon entry-icon-workout"><mat-icon>fitness_center</mat-icon></span>
+                <span class="entry-icon entry-icon-workout"
+                  ><mat-icon>fitness_center</mat-icon></span
+                >
                 <div class="entry-text">
                   <span>Upper body · 45 min</span>
                   <span class="tag tag-accent tag-small">Neck &amp; traps</span>
@@ -162,7 +168,9 @@
           <p class="eyebrow">How it works</p>
           <h2 class="section-title">Four steps to your patterns.</h2>
         </div>
-        <p class="section-aside">Give it about a month of entries, and the connections start to show.</p>
+        <p class="section-aside">
+          Give it about a month of entries, and the connections start to show.
+        </p>
       </div>
       <ol class="steps">
         @for (s of steps; track s.n) {
@@ -185,13 +193,21 @@
           <p class="eyebrow">Talk to your doctor</p>
           <h2 class="section-title">Bring a record, not a hunch.</h2>
           <p class="doctor-text">
-            A clear history of your headaches and your training gives your doctor or
-            physiotherapist something specific to work with.
+            A clear history of your headaches and your training gives your doctor or physiotherapist
+            something specific to work with.
           </p>
           <ul class="checklist">
-            <li><mat-icon aria-hidden="true">check_circle</mat-icon>Frequency, intensity and location over time</li>
-            <li><mat-icon aria-hidden="true">check_circle</mat-icon>Medication taken and what helped</li>
-            <li><mat-icon aria-hidden="true">check_circle</mat-icon>Training load alongside every episode</li>
+            <li>
+              <mat-icon aria-hidden="true">check_circle</mat-icon>Frequency, intensity and location
+              over time
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">check_circle</mat-icon>Medication taken and what helped
+            </li>
+            <li>
+              <mat-icon aria-hidden="true">check_circle</mat-icon>Training load alongside every
+              episode
+            </li>
           </ul>
         </div>
 
