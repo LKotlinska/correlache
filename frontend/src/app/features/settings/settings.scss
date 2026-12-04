@@ -41,6 +41,29 @@
   }
 }
 
+// Same pill as the list rows, holding a full-width "Dark mode  [switch]" row
+.settings-toggle {
+  padding: 0.5em 1em;
+  border-radius: 1.5em;
+  background: $surface-low;
+
+  .mat-mdc-slide-toggle {
+    display: block;
+  }
+
+  // Label on the left, switch pushed to the right edge
+  ::ng-deep .mat-internal-form-field {
+    width: 100%;
+    justify-content: space-between;
+    > label {
+      padding: 0;
+      color: $text-strong;
+      font-weight: 500;
+      cursor: pointer;
+    }
+  }
+}
+
 .medication-item {
   display: flex;
   align-items: center;

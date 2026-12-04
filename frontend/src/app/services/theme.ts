@@ -13,8 +13,9 @@ export const THEME_STORAGE_KEY = 'correlache-theme';
  */
 @Injectable({ providedIn: 'root' })
 export class Theme {
-  private readonly query = window.matchMedia('(prefers-color-scheme: dark)');
-  private readonly systemScheme = signal<ColorScheme>(this.query.matches ? 'dark' : 'light');
+  // Missing in some test environments (jsdom); fall back to light
+  private readonly query = window.matchMedia?.('(prefers-color-scheme: dark)');
+  private readonly systemScheme = signal<ColorScheme>(this.query?.matches ? 'dark' : 'light');
   /** The user's explicit choice, or null to follow the system. */
   private readonly choice = signal<ColorScheme | null>(readStoredChoice());
 
@@ -22,7 +23,7 @@ export class Theme {
   readonly isDark = computed(() => this.scheme() === 'dark');
 
   constructor() {
-    this.query.addEventListener('change', (e) => this.systemScheme.set(e.matches ? 'dark' : 'light'));
+    this.query?.addEventListener('change', (e) => this.systemScheme.set(e.matches ? 'dark' : 'light'));
     effect(() => {
       document.documentElement.style.colorScheme = this.scheme();
     });

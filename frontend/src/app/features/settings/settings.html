@@ -36,6 +36,18 @@
   </ul>
 </section>
 <section class="settings-section">
+  <h2>Appearance</h2>
+  <div class="settings-toggle">
+    <mat-slide-toggle
+      labelPosition="before"
+      [checked]="theme.isDark()"
+      (change)="theme.set($event.checked ? 'dark' : 'light')"
+    >
+      Dark mode
+    </mat-slide-toggle>
+  </div>
+</section>
+<section class="settings-section">
   <h2>Your account</h2>
   <ul class="settings-list">
     <li>
