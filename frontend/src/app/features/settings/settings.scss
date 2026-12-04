@@ -51,12 +51,14 @@
     display: block;
   }
 
-  // Label on the left, switch pushed to the right edge
+  // Label on the left, switch pushed to the right edge. With labelPosition="before" Material
+  // gives the label `margin-left: auto`, which pulls it over to the switch, so reset both margins.
   ::ng-deep .mat-internal-form-field {
     width: 100%;
     justify-content: space-between;
     > label {
-      padding: 0;
+      margin: 0 auto 0 0;
+      padding: 0 1em 0 0;
       color: $text-strong;
       font-weight: 500;
       cursor: pointer;
