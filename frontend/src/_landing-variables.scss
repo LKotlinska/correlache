@@ -1,0 +1,64 @@
+// Landing page palette ("Nocturne" from the CorrelAche Landing design), kept apart from the app theme
+// in _variables.scss. Every value is light-dark(light, dark), so it follows `color-scheme` on <html>,
+// which the Theme service sets. In light mode the ramps flip: step 100 is the darkest, 900 the lightest,
+// so "a light step for text on a tint" keeps working in both modes.
+
+// Ground, text and accent
+$lp-bg: light-dark(#f3f5fe, #161826);
+$lp-surface: light-dark(#fafbff, #232532);
+$lp-text: light-dark(#161826, #e9e9ed);
+$lp-accent: light-dark(#796cbf, #9184d9);
+$lp-divider: light-dark(rgb(22 24 38 / 14%), rgb(233 233 237 / 16%));
+
+// Neutral ramp
+$lp-neutral-100: light-dark(#292b31, #f3f5fe);
+$lp-neutral-200: light-dark(#33363f, #e4e7f5);
+$lp-neutral-300: light-dark(#3f424d, #cfd3e5);
+$lp-neutral-400: light-dark(#595d6c, #b2b6ca);
+$lp-neutral-500: light-dark(#6b6f81, #9397ab);
+$lp-neutral-800: light-dark(#e4e7f5, #3f424d);
+
+// Accent ramp
+$lp-accent-100: light-dark(#2b2741, #f5f4ff);
+$lp-accent-300: light-dark(#5d5294, #d2cefd);
+$lp-accent-500: light-dark(#968ae0, #968ae0);
+$lp-accent-700: light-dark(#b5abfc, #5d5294);
+$lp-accent-800: light-dark(#e7e5fe, #423a6a);
+$lp-accent-900: light-dark(#f5f4ff, #2b2741);
+
+// "For your doctor" band: deep indigo in dark mode, a pale lilac in light mode
+$lp-section: light-dark(#e7e5fe, #262a60);
+$lp-section-glow: light-dark(#f5f4ff, #353b80);
+
+// Elevation: a hairline edge plus ambient shade
+$lp-shadow-sm: 0 0 0 1px $lp-neutral-800;
+$lp-shadow-md:
+  0 0 0 1px light-dark(#cfd3e5, #595d6c),
+  0 6px 18px light-dark(rgb(22 24 38 / 8%), rgb(0 0 0 / 55%));
+$lp-shadow-lg:
+  0 0 0 1px light-dark(#b2b6ca, #9397ab),
+  0 16px 40px light-dark(rgb(22 24 38 / 12%), rgb(0 0 0 / 65%));
+
+// Type, shape and layout
+$lp-font: 'Inter', system-ui, sans-serif;
+$lp-heading-weight: 500;
+$lp-radius-sm: 4px;
+$lp-radius-md: 8px;
+$lp-radius-lg: 14px;
+$lp-max-width: 1160px;
+$lp-gutter: clamp(16px, 4vw, 24px);
+$lp-section-padding: clamp(40px, 7vw, 72px);
+// Below this the nav links and header CTA give way to the menu button
+$lp-wide: 820px;
+
+// A 1px rule that fades out over 48px at both ends
+@mixin lp-fading-rule {
+  height: 1px;
+  background: linear-gradient(
+    to right,
+    transparent,
+    $lp-divider 48px,
+    $lp-divider calc(100% - 48px),
+    transparent
+  );
+}
