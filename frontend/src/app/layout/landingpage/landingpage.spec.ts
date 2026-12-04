@@ -9,6 +9,7 @@ import {
 import { BehaviorSubject, Subject } from 'rxjs';
 import { DialogService } from '../../components/dialog/dialog.service';
 import { signInRequiredQuery } from '../../guards/sign-in-redirect';
+import { Theme } from '../../services/theme';
 import { Landingpage } from './landingpage';
 
 describe('Landingpage', () => {
@@ -74,15 +75,28 @@ describe('Landingpage', () => {
     host.querySelector<HTMLButtonElement>('[aria-label="Open menu"]')!.click();
     await fixture.whenStable();
     const menu = host.querySelector('#landing-menu')!;
-    expect(menu.classList).toContain('mat-drawer-opened');
+    expect(menu).toBeTruthy();
 
-    const about = [...menu.querySelectorAll('button')].find(
-      (b) => b.textContent?.trim() === 'About',
+    const signIn = [...menu.querySelectorAll('button')].find(
+      (b) => b.textContent?.trim() === 'Sign in',
     )!;
-    about.click();
+    signIn.click();
     await fixture.whenStable();
 
-    expect(dialogService.open).toHaveBeenCalledWith('about');
-    expect(menu.classList).not.toContain('mat-drawer-opened');
+    expect(dialogService.open).toHaveBeenCalledWith('login');
+    expect(host.querySelector('#landing-menu')).toBeNull();
+  });
+
+  it('switches between light and dark mode', async () => {
+    const theme = TestBed.inject(Theme);
+    theme.set('light');
+    await fixture.whenStable();
+    const host: HTMLElement = fixture.nativeElement;
+
+    host.querySelector<HTMLButtonElement>('[aria-label="Switch to dark mode"]')!.click();
+    await fixture.whenStable();
+
+    expect(theme.scheme()).toBe('dark');
+    expect(host.querySelector('[aria-label="Switch to light mode"]')).toBeTruthy();
   });
 });

@@ -1,6 +1,7 @@
 @use '@angular/material' as mat;
 
 @use 'variables' as *;
+@use 'landing-base';
 
 .mat-mdc-snack-bar-handset .mat-mdc-snack-bar-container {
   width: auto;

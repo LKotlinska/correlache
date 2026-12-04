@@ -1,459 +1,383 @@
-@use '../../../variables' as *;
+@use '../../../landing-variables' as *;
 
-// Wave palette, back to front. Dark mode uses deep versions so the purple sections
-// don't glare against the dark page; $wave-deep is also the purple section's background.
-$wave-pale: light-dark(#e9e0f9, #2a2440);
-$wave-mid: light-dark(#8573bd, #4a3d80);
-$wave-deep: light-dark(#5c4893, #2f2459);
-$on-wave: light-dark(#ffffff, #ebebeb); // text on $wave-deep
+// Landing page layout. The palette, type, buttons, tags and cards are in _landing-base.scss (global, scoped to .landing).
 
-// The container grows with the page, so the window still scrolls;
-// fixedInViewport keeps the menu pinned to the screen
-.landing-menu {
-    width: min(20em, 85vw);
-    // header at the top, actions pinned to the bottom, links in between
-    .menu-body {
-        display: flex;
-        flex-direction: column;
-        min-height: 100%;
-        box-sizing: border-box;
-        padding: 1em;
-    }
-    .menu-header {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        padding: 0.25em 0 0.25em 0.5em;
-        .logo {
-            display: flex;
-            align-items: center;
-            gap: 0.5em;
-        }
-        .menu-title {
-            font-weight: 500;
-            font-size: 1.15em;
-            color: var(--mat-sys-on-surface);
-        }
-    }
-    .menu-label {
-        display: block;
-        padding: 1em 0.75em 0.5em;
-        font-weight: 500;
-        font-size: 0.9em;
-    }
-    .mat-mdc-list-item {
-        border-radius: 2em; // pill-shaped hover and focus highlight
-        overflow: hidden;
-    }
-    .menu-footer {
-        margin-top: auto;
-        display: flex;
-        flex-direction: column;
-        gap: 0.75em;
-        padding-top: 2em;
-        > .mat-mdc-button-base {
-            height: 3em;
-            border-radius: 2em;
-        }
-    }
-    .menu-links {
-        display: flex;
-        justify-content: center;
-        .mat-mdc-button-base {
-            min-width: 0;
-            flex: 1;
-            padding: 0 0.6em;
-            font-size: 1em;
-            font-weight: 400;
-        }
-    }
+// — header —
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  background: color-mix(in srgb, $lp-bg 82%, transparent);
+  backdrop-filter: blur(12px);
+}
+.nav {
+  max-width: $lp-max-width;
+  margin: 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 28px;
+  padding: 12px $lp-gutter;
+}
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  margin-right: auto;
+  color: $lp-text;
+  text-decoration: none;
+  font-size: 17px;
+  font-weight: 500;
+  img { width: 26px; height: 26px; }
+}
+.nav-links {
+  display: flex;
+  gap: 24px;
+  font-size: 14px;
+  a { color: $lp-neutral-400; text-decoration: none; &:hover { color: $lp-text; } }
+}
+.nav-actions { display: flex; align-items: center; gap: 8px; }
+.mobile-menu {
+  position: absolute;
+  top: 100%;
+  left: 0;
+  right: 0;
+  height: calc(100dvh - 68px);
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  padding: 12px 16px 24px;
+  background: $lp-bg;
+}
+.mobile-links a {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 52px;
+  padding: 0 8px;
+  border-radius: $lp-radius-md;
+  color: $lp-text;
+  text-decoration: none;
+  font-size: 17px;
+  &:hover { background: $lp-surface; }
+  .mat-icon { font-size: 20px; color: $lp-accent; }
+}
+.mobile-actions { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+
+@media (max-width: #{$lp-wide - 1}) {
+  .nav-links, .nav-actions .nav-cta { display: none; }
+  .chart-labels span:nth-child(even) { visibility: hidden; }
+}
+@media (min-width: $lp-wide) {
+  .nav-actions .menu-toggle, .mobile-menu { display: none; }
 }
 
-// keeps section headings clear of the fixed nav bar when scrolled to
-section {
-    scroll-margin-top: 4em;
+// — sections —
+.section, .hero-grid {
+  max-width: $lp-max-width;
+  margin: 0 auto;
+  box-sizing: border-box;
+}
+.section {
+  padding: $lp-section-padding $lp-gutter;
+  scroll-margin-top: 64px;
+}
+.section-head {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  max-width: 560px;
+  margin-bottom: 28px;
+}
+.section-head-split {
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: flex-end;
+  max-width: none;
+  margin-bottom: clamp(28px, 5vw, 48px);
+  > div { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
+}
+.eyebrow {
+  font-size: 13px;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: $lp-accent;
+}
+.section-title { font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.025em; text-wrap: balance; }
+.section-aside { max-width: 340px; color: $lp-neutral-400; text-wrap: pretty; }
+
+// — hero —
+.hero { position: relative; scroll-margin-top: 64px; }
+.hero-glow {
+  position: absolute;
+  inset: -120px 0 auto;
+  height: 620px;
+  background: radial-gradient(60% 70% at 78% 30%, color-mix(in srgb, $lp-accent 16%, transparent), transparent 70%);
+  pointer-events: none;
+}
+.hero-grid {
+  position: relative;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
+  gap: clamp(40px, 6vw, 64px);
+  align-items: center;
+  padding: clamp(36px, 8vw, 88px) $lp-gutter clamp(48px, 9vw, 96px);
+}
+.hero-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 22px;
+  max-width: 540px;
+  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+}
+.lead { max-width: 460px; font-size: 17px; color: $lp-neutral-300; text-wrap: pretty; }
+.hero-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin-top: 6px;
+  .btn { flex: 1 1 180px; }
+}
+.perks, .checklist {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: flex;
+  li { display: flex; align-items: center; gap: 6px; }
+  .mat-icon { color: $lp-accent; }
+}
+.perks { flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; font-size: 13px; color: $lp-neutral-400; }
+
+.hero-preview { display: flex; flex-direction: column; gap: 12px; }
+.week-card { padding: clamp(14px, 4vw, 20px); }
+.week-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
+.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
+.day {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  padding: 8px 0;
+  border-radius: $lp-radius-md;
+  font-size: 14px;
+  &.selected { background: $lp-accent-900; }
+}
+.day-name { font-size: 11px; color: $lp-neutral-500; }
+.day-marks { display: flex; gap: 3px; height: 6px; }
+.mark { width: 6px; height: 6px; border-radius: 50%; }
+.mark-workout { background: $lp-accent; }
+.mark-headache { background: $lp-neutral-200; }
+.entries { display: flex; flex-direction: column; gap: 8px; }
+.entry {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 12px;
+  border-radius: $lp-radius-md;
+  background: $lp-bg;
+  font-size: 14px;
+}
+.entry-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 34px;
+  height: 34px;
+  border-radius: $lp-radius-md;
+  .mat-icon { font-size: 18px; }
+}
+.entry-icon-workout { background: $lp-accent-900; color: $lp-accent-300; }
+.entry-icon-headache { background: $lp-neutral-800; color: $lp-neutral-200; }
+.entry-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
+.hero-preview .insight-card {
+  flex-direction: row;
+  align-items: center;
+  gap: 12px;
+  margin-left: clamp(16px, 8%, 48px);
+  padding: 14px 16px;
+  font-size: 13px;
+  color: $lp-neutral-200;
+  .mat-icon { flex: none; font-size: 20px; color: $lp-accent; }
 }
 
-.header-wrapper {
-    position: relative;
-    display: flex;
-    flex-direction: column;
-    // min-height: 100vh; // fallback for old browsers
-    // min-height: 100svh; // stable: dvh resizes as the mobile URL bar hides/shows, making the illustration jump
-    .nav-container {
-        display: flex;
-        align-items: center;
-        justify-content: space-between;
-        gap: 0.5em;
-        padding: $nav-padding;
-        background-color: $surface-card;
-        box-shadow: $box-shadow;
-        position: fixed;
-        width: 100%;
-        box-sizing: border-box;
-        z-index: 1000;
-
-        .logo {
-            display: flex;
-            gap: 0.5em;
-            font-weight: 500;
-        }
-        .btn-container {
-            display: flex;
-            align-items: center;
-            .login {
-                --mat-button-text-label-text-color: #{$text-strong};
-            }
-        }
-    }
-    .page-heading {
-        display: flex;
-        flex-direction: column;
-        justify-content: center;
-        align-items: center;
-        .hgroup{
-            margin: 6em 0 1em;
-            width: 100%;
-            box-sizing: border-box;
-            padding: 0 1.5em;
-        }
-        .heading {
-            text-transform: uppercase;
-            font-weight: 500;
-            font-size: 1.15em;
-        }
-        .headline {
-            color: var(--mat-sys-primary);
-            font-family: "Roboto Serif", serif;
-            font-weight: 650;
-            font-size: 2.5em;
-            line-height: 1.1;
-            margin: 0.75em 0;
-        }
-        .subhead {
-            font-weight: 500;
-            font-size: 1.05em;
-
-        }
-        .action-container {
-            display: flex;
-            gap: 1em;
-            margin-bottom: 4em;
-        }
-    }
-    @media (min-width: 700px) {
-        .hgroup {
-            text-align: center;
-        }
-    }
+// — who it's for —
+.personas {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+  gap: 12px;
+}
+.persona {
+  padding: clamp(18px, 4vw, 24px);
+  > .mat-icon { font-size: 22px; color: $lp-accent; }
+  blockquote { flex: 1; margin: 0; font-size: 16px; color: $lp-neutral-200; text-wrap: pretty; }
+  figcaption { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: $lp-neutral-500; }
 }
 
-.illustration {
-    position: relative;
-    margin-top: 2em;
-    height: 17em;
-    // arcs, chips and image share a width-capped column so they stay together on wide screens
-    .illu-content {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        width: 100%;
-        max-width: 26em;
-        height: 100%;
-    }
-    .waves, .arcs {
-        position: absolute;
-        left: 0;
-        width: 100%;
-    }
-    .waves {
-        bottom: 0;
-        height: 13em;
-        .w1 { fill: $wave-pale }
-        .w2 { fill: $wave-mid }
-        .w3 { fill: $wave-deep }
-        &--front { pointer-events: none; }
-    }
-    .arcs {
-        bottom: 1em;
-        height: 100%;
-        fill: none;
-        stroke: $text-strong;
-        stroke-width: 1.5;
-        stroke-dasharray: 4 5;
-        path { vector-effect: non-scaling-stroke; }
-    }
-    &::after {
-        content: '';
-        position: absolute;
-        left: 0;
-        right: 0;
-        bottom: -2px; // overshoot into .page-wrapper so subpixel rounding can't leave a seam
-        height: 5px;
-        background: $wave-deep;
-    }
-    .illu-img {
-        position: absolute;
-        bottom: 0;
-        left: 50%;
-        transform: translateX(-50%);
-        height: 15em;
-        width: auto;
-        clip-path: inset(3px 0 0 0);
-    }
-    .chip {
-        position: absolute;
-        display: flex;
-        align-items: center;
-        gap: 0.25em;
-        padding: 0.3em 0.7em;
-        font-size: 0.75em;
-        background: $surface-card;
-        border: 1px solid $outline;
-        border-radius: 0.5em;
-        mat-icon { font-size: 1.2em; width: 1.2em; height: 1.2em; }
-        animation: float 4s ease-in-out infinite;
-        &--left { top: 2em; left: 2em; }
-        &--right { top: 6.5em; right: 1.5em; animation-duration: 5s; animation-delay: -2s; }
-        @media (prefers-reduced-motion: reduce) { animation: none; }
-        .chip-icon{
-            display:flex;
-            align-items: center;
-        }
-    }
+// — how it works —
+.steps {
+  list-style: none;
+  margin: 0;
+  padding: 0;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 240px), 1fr));
+  gap: 32px 28px;
+}
+.step {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  h3 { font-size: 18px; }
+  p { font-size: 14px; line-height: 1.6; color: $lp-neutral-400; text-wrap: pretty; }
+}
+.step-number {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-size: 13px;
+  font-variant-numeric: tabular-nums;
+  color: $lp-accent;
+}
+.step-line { flex: 1; height: 1px; background: linear-gradient(to right, $lp-accent-700, transparent); }
+.step .step-icon { margin-top: 6px; font-size: 24px; color: $lp-neutral-200; }
+
+// — for your doctor —
+.doctor { padding: 16px clamp(12px, 3vw, 24px) $lp-section-padding; scroll-margin-top: 64px; }
+.doctor-band {
+  max-width: $lp-max-width;
+  margin: 0 auto;
+  box-sizing: border-box;
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
+  gap: clamp(28px, 5vw, 48px);
+  align-items: center;
+  padding: clamp(20px, 5vw, 56px);
+  border-radius: 20px;
+  background: radial-gradient(90% 120% at 0% 0%, $lp-section-glow, $lp-section 60%);
+}
+.doctor-copy {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  max-width: 440px;
+  .eyebrow, .mat-icon { color: $lp-accent-300; }
+}
+.doctor-text { font-size: 16px; line-height: 1.6; color: $lp-neutral-200; text-wrap: pretty; }
+.checklist {
+  flex-direction: column;
+  gap: 10px;
+  margin-top: 8px;
+  font-size: 14px;
+  color: $lp-neutral-200;
+  li { gap: 10px; }
+  .mat-icon { font-size: 18px; }
 }
 
-@keyframes float {
-    0%, 100% { translate: 0 0; }
-    50% { translate: 0 -6px; }
+.doctor-band .chart-card {
+  padding: clamp(14px, 4vw, 22px);
+  background: $lp-bg;
+  figcaption { font-size: 11px; color: $lp-neutral-500; }
 }
-
-.page-wrapper {
-    margin-top: -1px;
-    min-height: 40svh;
-    background-color: $wave-deep;
-    display: flex;
-    flex-direction: column;
-    color: $on-wave;
-    text-align: center;
-    gap: $section-gap;
-    .eyebrow {
-        margin: 0;
-        text-align: center;
-        text-transform: uppercase;
-        letter-spacing: 0.15em;
-        font-size: 0.7em;
-        color: $on-wave;
-    }
-    .bubbles {
-        padding: 1em;
-        // centred column; the width calc keeps a 0.75em gutter on narrow screens
-        margin: 0.75em auto;
-        box-sizing: border-box;
-        width: calc(100% - 1.5em);
-        max-width: 30em;
-        background: $surface-card;
-        color: $text-strong;
-        p {
-            margin: 0;
-        }
-    }
-    .b1, .b3 {
-        text-align: left;
-        border-radius: 1.5em;
-        border-bottom-left-radius: 0;
-    }
-    .b2 {
-        text-align: right;
-        border-radius: 1.5em;
-        border-bottom-right-radius: 0;
-
-    }
-    .number {
-        background: $surface-card;
-        border-radius: 50%;
-        width: 2em;
-        aspect-ratio: 1;
-        flex-shrink: 0;
-        display: inline-flex;
-        align-items: center;
-        justify-content: center;
-        color: $brand-primary;
-        font-size: 1.1em;
-        font-weight: 600;
-    }
-
-    .steps {
-        list-style: none;
-        margin: 0 auto; // centre the capped-width list; text inside stays left-aligned
-        padding: 0 1em;
-        max-width: 26em;
-        box-sizing: border-box;
-        text-align: left;
-    }
-    .step {
-        // circle in the first column, title and text in the second
-        display: grid;
-        grid-template-columns: auto 1fr;
-        column-gap: 1em;
-        align-items: center;
-        position: relative;
-        padding-bottom: 2em;
-
-        .number {
-            grid-row: 1;
-            grid-column: 1;
-        }
-        .step-title {
-            grid-row: 1;
-            grid-column: 2;
-            margin: 0;
-            font-size: 1.15em;
-            font-weight: 500;
-        }
-        .step-text {
-            grid-row: 2;
-            grid-column: 2;
-            margin: 0.75em 0 0;
-            line-height: 1.5;
-        }
-        // dotted line from under the circle down to the next step
-        &::before {
-            content: '';
-            position: absolute;
-            left: calc(1.1em - 1px); // centre of the 2.2em circle
-            top: 2.6em;
-            bottom: 0.4em;
-            border-left: 2px dotted $on-brand-primary;
-            opacity: 0.8;
-        }
-    }
+.chart-head {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: baseline;
+  gap: 12px;
+  h3 { font-size: 16px; }
 }
-
-// shared by the purple and light sections
-.section-heading {
-    margin-bottom: 2em;
-    .small-heading {
-        text-transform: uppercase;
-        font-size: 1.1em;
-        font-weight: 500;
-        font-family: "Roboto";
-        letter-spacing: 1px;
-        margin: 0.5em 0;
-    }
-    .slogan {
-        font-size: 1.8em;
-        font-weight: 600;
-        font-family: "Roboto Serif", serif;
-        display: block;
-        line-height: normal;
-    }
+.chart-summary {
+  font-size: 14px;
+  color: $lp-neutral-300;
+  strong { color: $lp-text; font-weight: 500; }
 }
-
-// hero waves again, flipped so the purple section pours into the light one
-.wave-divider {
-    margin-top: -1px; // overlap the purple above so subpixel rounding can't leave a seam
-    line-height: 0;
-    .waves {
-        display: block;
-        width: 100%;
-        height: 7em;
-        transform: scaleY(-1);
-        fill: $wave-deep;
-    }
+.chart, .chart-labels {
+  display: grid;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  gap: clamp(5px, 1.5vw, 10px);
 }
-
-.light-wrapper {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: $section-gap;
-    padding: 1em 2em 3em 2em;
-    text-align: center;
-    color: $text-strong;
-    .small-heading { color: $brand-primary; }
-    .slogan { color: $text-strong; }
-    .doctor {
-        max-width: 26em;
-        .section-heading { margin-bottom: 1em; }
-        .doctor-text { margin: 0; line-height: 1.5; }
-        // example insights chart, styled like an insights card
-        .preview-card {
-            margin: 2em 0 0;
-            padding: 1em;
-            border-radius: 0.75em;
-            background: var(--mat-sys-surface-container-low);
-            box-shadow: $box-shadow;
-            text-align: left;
-        }
-        .preview-title { margin: 0 0 0.75em; font-size: 1.25em; font-weight: 400; }
-        .preview-summary {
-            margin: 0 0 1em;
-            padding: 0.75em 1em;
-            border-radius: 0.75em;
-            background: var(--mat-sys-surface-container);
-            line-height: 1.5;
-        }
-        .preview-chart { position: relative; aspect-ratio: 345 / 249; } // Chart.js needs a sized box to fill
-        .preview-caption { margin-top: 0.5em; font-size: 0.75em; text-align: center; }
-    }
-    // purple card with a lighter wave rising behind the button
-    .closing {
-        position: relative;
-        overflow: hidden; // clips the wave to the rounded corners
-        width: 100%;
-        max-width: 26em;
-        box-sizing: border-box;
-        padding: 2em 1.5em;
-        border-radius: 1.25em;
-        background: $wave-deep;
-        color: $on-wave;
-        > :not(.closing-wave) { position: relative; } // above the wave
-        .closing-title {
-            margin: 0 0 0.5em;
-            font-family: "Roboto Serif", serif;
-            font-size: 1.6em;
-            font-weight: 600;
-            line-height: 1.2;
-        }
-        .closing-text { margin: 0 0 1.75em; opacity: 0.9; }
-        .closing-wave {
-            position: absolute;
-            left: 0;
-            bottom: 0;
-            width: 100%;
-            height: 45%;
-            fill: $wave-mid;
-        }
-        // same Material button as the header, only the colours swapped
-        .closing-cta {
-            --mat-button-filled-container-color: #{$on-wave};
-            --mat-button-filled-label-text-color: #{$wave-deep};
-        }
-    }
+.chart {
+  position: relative;
+  height: 190px;
+  align-items: end;
+  background: repeating-linear-gradient(to top, color-mix(in srgb, $lp-text 7%, transparent) 0 1px, transparent 1px 31.6px);
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    pointer-events: none;
+  }
+  polyline {
+    fill: none;
+    stroke: $lp-neutral-100;
+    stroke-width: 2;
+    stroke-linejoin: round;
+    vector-effect: non-scaling-stroke;
+  }
 }
+.bar {
+  border-radius: $lp-radius-sm $lp-radius-sm 0 0;
+  background: $lp-accent-700;
+  transition: background 0.15s;
+  &.hovered { background: $lp-accent-500; }
+}
+.chart-labels { font-size: 10px; white-space: nowrap; text-align: center; color: $lp-neutral-500; }
+.chart-foot {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  min-height: 20px;
+  font-size: 12px;
+  color: $lp-neutral-400;
+}
+.legend {
+  display: flex;
+  gap: 16px;
+  > span { display: flex; align-items: center; gap: 6px; }
+}
+.swatch-bar { width: 10px; height: 10px; border-radius: 2px; background: $lp-accent-700; }
+.swatch-line { width: 14px; height: 2px; background: $lp-neutral-100; }
+.hover-text { color: $lp-neutral-300; }
 
-.footer {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1em;
-    padding: 1em 1em 2em;
-    text-align: center;
-    .footer-links {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.5em;
-    }
-    .footer-note {
-        display: flex;
-        flex-wrap: wrap;
-        justify-content: center;
-        gap: 0.25em 1em;
-        margin: 0;
-        font-size: 0.8em;
-        color: $text-strong;
-    }
+// — closing call to action —
+.closing {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  align-items: center;
+  gap: 24px;
+  padding-bottom: clamp(56px, 9vw, 96px);
+  > div { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
+  > .btn { flex: 1 1 200px; max-width: 320px; }
+}
+.closing-text { font-size: 16px; color: $lp-neutral-400; }
+
+// — footer —
+.footer-inner {
+  max-width: $lp-max-width;
+  margin: 0 auto;
+  display: flex;
+  flex-wrap: wrap-reverse;
+  justify-content: space-between;
+  align-items: center;
+  gap: 16px;
+  padding: 24px $lp-gutter 32px;
+  font-size: 13px;
+  color: $lp-neutral-500;
+}
+.footer-note { display: flex; align-items: center; gap: 10px; img { width: 20px; height: 20px; } }
+.footer-links {
+  display: flex;
+  gap: 20px;
+  button {
+    padding: 12px 0;
+    border: 0;
+    background: none;
+    color: $lp-neutral-400;
+    font: inherit;
+    cursor: pointer;
+    &:hover { color: $lp-text; }
+  }
 }

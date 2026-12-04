@@ -1,43 +1,70 @@
 // Landing page palette ("Nocturne" from the CorrelAche Landing design), kept apart from the app theme
-// in _variables.scss. Every value is light-dark(light, dark), so it follows `color-scheme` on <html>,
+// in _variables.scss. Every colour is light-dark(light, dark), so it follows `color-scheme` on <html>,
 // which the Theme service sets. In light mode the ramps flip: step 100 is the darkest, 900 the lightest,
 // so "a light step for text on a tint" keeps working in both modes.
+//
+// The values live in $lp-palette and are written out once as custom properties by `lp-palette` (on the
+// landing page's root); the $lp-* variables below point at them, which keeps the compiled CSS small.
 
-// Ground, text and accent
-$lp-bg: light-dark(#f3f5fe, #161826);
-$lp-surface: light-dark(#fafbff, #232532);
-$lp-text: light-dark(#161826, #e9e9ed);
-$lp-accent: light-dark(#796cbf, #9184d9);
-$lp-divider: light-dark(rgb(22 24 38 / 14%), rgb(233 233 237 / 16%));
+$lp-palette: (
+  // Ground, text and accent
+  bg: light-dark(#f3f5fe, #161826),
+  surface: light-dark(#fafbff, #232532),
+  text: light-dark(#161826, #e9e9ed),
+  accent: light-dark(#796cbf, #9184d9),
+  divider: light-dark(rgb(22 24 38 / 14%), rgb(233 233 237 / 16%)),
+  // Neutral ramp
+  neutral-100: light-dark(#292b31, #f3f5fe),
+  neutral-200: light-dark(#33363f, #e4e7f5),
+  neutral-300: light-dark(#3f424d, #cfd3e5),
+  neutral-400: light-dark(#595d6c, #b2b6ca),
+  neutral-500: light-dark(#6b6f81, #9397ab),
+  neutral-800: light-dark(#e4e7f5, #3f424d),
+  // Accent ramp
+  accent-100: light-dark(#2b2741, #f5f4ff),
+  accent-300: light-dark(#5d5294, #d2cefd),
+  accent-500: #968ae0,
+  accent-700: light-dark(#b5abfc, #5d5294),
+  accent-800: light-dark(#e7e5fe, #423a6a),
+  accent-900: light-dark(#f5f4ff, #2b2741),
+  // "For your doctor" band: deep indigo in dark mode, a pale lilac in light mode
+  section: light-dark(#e7e5fe, #262a60),
+  section-glow: light-dark(#f5f4ff, #353b80),
+  // Elevation: a hairline edge plus ambient shade
+  shadow-sm: 0 0 0 1px light-dark(#e4e7f5, #3f424d),
+  shadow-md: (0 0 0 1px light-dark(#cfd3e5, #595d6c), 0 6px 18px light-dark(rgb(22 24 38 / 8%), rgb(0 0 0 / 55%))),
+  shadow-lg: (0 0 0 1px light-dark(#b2b6ca, #9397ab), 0 16px 40px light-dark(rgb(22 24 38 / 12%), rgb(0 0 0 / 65%))),
+);
 
-// Neutral ramp
-$lp-neutral-100: light-dark(#292b31, #f3f5fe);
-$lp-neutral-200: light-dark(#33363f, #e4e7f5);
-$lp-neutral-300: light-dark(#3f424d, #cfd3e5);
-$lp-neutral-400: light-dark(#595d6c, #b2b6ca);
-$lp-neutral-500: light-dark(#6b6f81, #9397ab);
-$lp-neutral-800: light-dark(#e4e7f5, #3f424d);
+/// Declares the palette as --lp-* custom properties; include once on the landing page's root element.
+@mixin lp-palette {
+  @each $name, $value in $lp-palette {
+    --lp-#{$name}: #{$value};
+  }
+}
 
-// Accent ramp
-$lp-accent-100: light-dark(#2b2741, #f5f4ff);
-$lp-accent-300: light-dark(#5d5294, #d2cefd);
-$lp-accent-500: light-dark(#968ae0, #968ae0);
-$lp-accent-700: light-dark(#b5abfc, #5d5294);
-$lp-accent-800: light-dark(#e7e5fe, #423a6a);
-$lp-accent-900: light-dark(#f5f4ff, #2b2741);
-
-// "For your doctor" band: deep indigo in dark mode, a pale lilac in light mode
-$lp-section: light-dark(#e7e5fe, #262a60);
-$lp-section-glow: light-dark(#f5f4ff, #353b80);
-
-// Elevation: a hairline edge plus ambient shade
-$lp-shadow-sm: 0 0 0 1px $lp-neutral-800;
-$lp-shadow-md:
-  0 0 0 1px light-dark(#cfd3e5, #595d6c),
-  0 6px 18px light-dark(rgb(22 24 38 / 8%), rgb(0 0 0 / 55%));
-$lp-shadow-lg:
-  0 0 0 1px light-dark(#b2b6ca, #9397ab),
-  0 16px 40px light-dark(rgb(22 24 38 / 12%), rgb(0 0 0 / 65%));
+$lp-bg: var(--lp-bg);
+$lp-surface: var(--lp-surface);
+$lp-text: var(--lp-text);
+$lp-accent: var(--lp-accent);
+$lp-divider: var(--lp-divider);
+$lp-neutral-100: var(--lp-neutral-100);
+$lp-neutral-200: var(--lp-neutral-200);
+$lp-neutral-300: var(--lp-neutral-300);
+$lp-neutral-400: var(--lp-neutral-400);
+$lp-neutral-500: var(--lp-neutral-500);
+$lp-neutral-800: var(--lp-neutral-800);
+$lp-accent-100: var(--lp-accent-100);
+$lp-accent-300: var(--lp-accent-300);
+$lp-accent-500: var(--lp-accent-500);
+$lp-accent-700: var(--lp-accent-700);
+$lp-accent-800: var(--lp-accent-800);
+$lp-accent-900: var(--lp-accent-900);
+$lp-section: var(--lp-section);
+$lp-section-glow: var(--lp-section-glow);
+$lp-shadow-sm: var(--lp-shadow-sm);
+$lp-shadow-md: var(--lp-shadow-md);
+$lp-shadow-lg: var(--lp-shadow-lg);
 
 // Type, shape and layout
 $lp-font: 'Inter', system-ui, sans-serif;
