@@ -47,14 +47,13 @@ export class Landingpage {
     },
     {
       quote: '“I want a clear record of every headache, so I have something to show my doctor.”',
-      who: 'Preparing for a visit',
+      who: 'Preparing for an appointment',
     },
   ];
 
   readonly steps = [
     {
       n: '01',
-      icon: 'bolt',
       title: 'Log a headache in a few taps',
       text: 'When it started, how bad it was, where it hurt, triggers, symptoms, what helped and any medication you took. Every detail, without the hassle.',
     },
@@ -65,13 +64,11 @@ export class Landingpage {
     },
     {
       n: '03',
-      icon: 'calendar_today',
       title: 'Watch your diary grow',
       text: 'Headaches, workouts and medication sit side by side, week by week.',
     },
     {
       n: '04',
-      icon: 'monitoring',
       title: 'Find your patterns',
       text: 'See which patterns your headaches resemble, which exercises and muscle groups stand out, and how soon after training they start. Then get a simple idea of what to try leaving out next.',
     },

@@ -14,12 +14,30 @@
   font-size: 15px;
   line-height: 1.55;
 
-  :where(h1, h2, h3) { font-weight: 500; line-height: 1.2; letter-spacing: 0; margin: 0; }
-  :where(p) { margin: 0; }
-  :where(a) { color: $lp-accent; }
-  :focus-visible { outline: 2px solid $lp-accent; outline-offset: 2px; }
-  ::selection { background: color-mix(in srgb, $lp-accent 30%, transparent); }
-  .mat-icon { width: 1em; height: 1em; font-size: 1em; }
+  :where(h1, h2, h3) {
+    font-weight: 500;
+    line-height: 1.2;
+    letter-spacing: 0;
+    margin: 0;
+  }
+  :where(p) {
+    margin: 0;
+  }
+  :where(a) {
+    color: $lp-accent;
+  }
+  :focus-visible {
+    outline: 2px solid $lp-accent;
+    outline-offset: 2px;
+  }
+  ::selection {
+    background: color-mix(in srgb, $lp-accent 30%, transparent);
+  }
+  .mat-icon {
+    width: 1em;
+    height: 1em;
+    font-size: 1em;
+  }
 
   // — buttons: pills, filled for the main action, outlined for the rest —
   .pill {
@@ -37,15 +55,20 @@
   .pill-filled {
     background: $lp-accent;
     color: $lp-on-accent;
-    &:hover { filter: brightness(1.08); }
+    &:hover {
+      filter: brightness(1.08);
+    }
   }
   .pill-outline {
     border-color: color-mix(in srgb, $lp-text 35%, transparent);
     background: transparent;
     color: $lp-accent;
-    &:hover { background: color-mix(in srgb, $lp-accent 10%, transparent); }
+    &:hover {
+      background: color-mix(in srgb, $lp-accent 10%, transparent);
+    }
   }
-  .btn-icon, .btn-ghost {
+  .btn-icon,
+  .btn-ghost {
     display: inline-flex;
     align-items: center;
     justify-content: center;
@@ -55,10 +78,21 @@
     color: $lp-text;
     font: 500 15px/1.2 $lp-font;
     cursor: pointer;
-    &:hover { background: color-mix(in srgb, $lp-text 8%, transparent); }
+    &:hover {
+      background: color-mix(in srgb, $lp-text 8%, transparent);
+    }
   }
-  .btn-icon { width: 44px; height: 44px; .mat-icon { font-size: 20px; } }
-  .btn-ghost { min-height: 40px; padding: 0 12px; }
+  .btn-icon {
+    width: 44px;
+    height: 44px;
+    .mat-icon {
+      font-size: 20px;
+    }
+  }
+  .btn-ghost {
+    min-height: 40px;
+    padding: 0 12px;
+  }
 
   // — section headings: a small uppercase label over a serif title —
   .eyebrow {
@@ -81,7 +115,6 @@
     z-index: 20;
     background: color-mix(in srgb, $lp-bg 82%, transparent);
     backdrop-filter: blur(12px);
-    box-shadow: 0 1px 0 $lp-divider;
   }
   .nav {
     max-width: $lp-max-width;
@@ -100,14 +133,27 @@
     text-decoration: none;
     font-size: 19px;
     font-weight: 500;
-    img { width: 28px; height: 28px; }
+    img {
+      width: 28px;
+      height: 28px;
+    }
   }
   .nav-links {
     display: flex;
     gap: 24px;
-    a { color: $lp-neutral-300; text-decoration: none; &:hover { color: $lp-text; } }
+    a {
+      color: $lp-neutral-300;
+      text-decoration: none;
+      &:hover {
+        color: $lp-text;
+      }
+    }
   }
-  .nav-actions { display: flex; align-items: center; gap: 4px; }
+  .nav-actions {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+  }
   .mobile-menu {
     position: absolute;
     top: 100%;
@@ -121,9 +167,19 @@
     padding: 8px 16px 24px;
     background: $lp-surface;
   }
-  .mobile-links { display: flex; flex-direction: column; gap: 2px; }
-  .mobile-title { padding: 12px 12px 6px; font-size: 14px; font-weight: 500; color: $lp-neutral-300; }
-  .mobile-links a, .mobile-theme {
+  .mobile-links {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+  }
+  .mobile-title {
+    padding: 12px 12px 6px;
+    font-size: 14px;
+    font-weight: 500;
+    color: $lp-neutral-300;
+  }
+  .mobile-links a,
+  .mobile-theme {
     display: flex;
     align-items: center;
     gap: 14px;
@@ -137,15 +193,31 @@
     font-size: 16px;
     text-decoration: none;
     cursor: pointer;
-    &:hover { background: $lp-bg; }
-    .mat-icon { font-size: 20px; color: $lp-neutral-300; }
+    &:hover {
+      background: $lp-bg;
+    }
+    .mat-icon {
+      font-size: 20px;
+      color: $lp-neutral-300;
+    }
   }
-  .mobile-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+  .mobile-actions {
+    margin-top: auto;
+    display: flex;
+    flex-direction: column;
+    gap: 12px;
+  }
 
   @media (max-width: #{$lp-wide - 1}) {
-    .nav-links, .theme-toggle { display: none; }
+    .nav-links,
+    .theme-toggle {
+      display: none;
+    }
   }
   @media (min-width: $lp-wide) {
-    .menu-toggle, .mobile-menu { display: none; }
+    .menu-toggle,
+    .mobile-menu {
+      display: none;
+    }
   }
 }
