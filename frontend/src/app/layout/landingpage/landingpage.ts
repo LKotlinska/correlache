@@ -29,30 +29,23 @@ export class Landingpage {
   /** The mobile menu under the header; hidden by CSS on wide screens. */
   menuOpen = signal(false);
 
-  /** Week shown in the hero's diary card: which days had a workout or a headache. */
-  readonly week = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun'].map((day, i) => ({
-    day,
-    date: 2 + i,
-    workout: [true, false, true, false, true, false, false][i],
-    headache: [false, false, true, false, false, true, false][i],
-    selected: i === 2,
-  }));
+  themeIcon = computed(() => (this.theme.isDark() ? 'light_mode' : 'dark_mode'));
+  themeLabel = computed(() =>
+    this.theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode',
+  );
 
   readonly personas = [
     {
-      icon: 'shuffle',
       quote:
         '“My headaches never feel quite the same from one day to the next. I want to see what each kind has in common.”',
       who: 'Varied headaches',
     },
     {
-      icon: 'fitness_center',
       quote:
         '“I’ve been training for a while now. Do my headaches show up after certain workouts, or is it all in my head?”',
       who: 'Regular training',
     },
     {
-      icon: 'stethoscope',
       quote: '“I want a clear record of every headache, so I have something to show my doctor.”',
       who: 'Preparing for a visit',
     },
@@ -63,13 +56,12 @@ export class Landingpage {
       n: '01',
       icon: 'bolt',
       title: 'Log a headache in a few taps',
-      text: 'When it started, how bad it was, where it hurt, triggers, symptoms, what helped and any medication you took.',
+      text: 'When it started, how bad it was, where it hurt, triggers, symptoms, what helped and any medication you took. Every detail, without the hassle.',
     },
     {
       n: '02',
-      icon: 'fitness_center',
       title: 'Add your training',
-      text: 'Pick from the exercise library and add your sets: weight and reps, time or distance. Muscles worked are tagged for you.',
+      text: 'Pick from the exercise library and add your sets: weight and reps, time or distance. The muscles each exercise works are tagged for you.',
     },
     {
       n: '03',
@@ -81,7 +73,7 @@ export class Landingpage {
       n: '04',
       icon: 'monitoring',
       title: 'Find your patterns',
-      text: 'See which headache types you match, which exercises stand out, how soon after training they start — and what to try leaving out next.',
+      text: 'See which patterns your headaches resemble, which exercises and muscle groups stand out, and how soon after training they start. Then get a simple idea of what to try leaving out next.',
     },
   ];
 
@@ -96,18 +88,24 @@ export class Landingpage {
     (v, i) => `${(i + 0.5) * 100},${190 - (v / PREVIEW_MAX) * 190}`,
   ).join(' ');
 
+  /** Dots on the headache line, as positions in percent of the plot. */
+  readonly dots = PREVIEW_HEADACHES.map((v, i) => ({
+    left: ((i + 0.5) / PREVIEW_WEEKS.length) * 100,
+    bottom: (v / PREVIEW_MAX) * 100,
+  }));
+
   /** Week under the pointer in the preview chart, if any. */
   hovered = signal<number | null>(null);
   hoverText = computed(() => {
     const i = this.hovered();
     if (i === null) return '';
     const headaches = PREVIEW_HEADACHES[i];
-    return `${PREVIEW_WEEKS[i]}: ${PREVIEW_WORKOUTS[i]} workouts · ${headaches} headache${headaches === 1 ? '' : 's'}`;
+    return `${PREVIEW_WEEKS[i]}: ${PREVIEW_WORKOUTS[i]} workouts, ${headaches} headache${headaches === 1 ? '' : 's'}`;
   });
 
   readonly chartLabel =
     'Bar and line chart over eight weeks: workouts per week as bars, headaches per week as a line. ' +
-    'The headache line rises in the weeks with more workouts.';
+    'Headaches are more frequent in the weeks with more workouts.';
 
   constructor() {
     // An observable, not the snapshot: when authGuard redirects here while the landing page
