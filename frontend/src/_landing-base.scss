@@ -35,15 +35,15 @@
     cursor: pointer;
   }
   .pill-filled {
-    background: $lp-pill;
-    color: $lp-on-pill;
+    background: $lp-accent;
+    color: $lp-on-accent;
     &:hover { filter: brightness(1.08); }
   }
   .pill-outline {
     border-color: color-mix(in srgb, $lp-text 35%, transparent);
     background: transparent;
-    color: $lp-headline;
-    &:hover { background: color-mix(in srgb, $lp-headline 10%, transparent); }
+    color: $lp-accent;
+    &:hover { background: color-mix(in srgb, $lp-accent 10%, transparent); }
   }
   .btn-icon, .btn-ghost {
     display: inline-flex;

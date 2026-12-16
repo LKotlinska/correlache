@@ -7,26 +7,24 @@
 // landing page's root); the $lp-* variables below point at them, which keeps the compiled CSS small.
 
 $lp-palette: (
-  // Ground, text and accent
+  // Ground, cards, text, and the one purple for headings, labels, buttons and links
   bg: light-dark(#f3f5fe, #161826),
   surface: light-dark(#ffffff, #232532),
   text: light-dark(#161826, #e9e9ed),
-  accent: light-dark(#5c4893, #9184d9),
+  accent: light-dark(#5c4893, #b9acfb),
   divider: light-dark(rgb(22 24 38 / 14%), rgb(233 233 237 / 16%)),
   // Neutral ramp, for secondary text
   neutral-300: light-dark(#3f424d, #cfd3e5),
   neutral-400: light-dark(#595d6c, #b2b6ca),
-  // Page colours: the purple band behind "Who it's for" and "How it works", the cards on it,
-  // serif headlines, filled buttons, and the example chart (workout bars, headache line)
+  // Text on a filled button
+  on-accent: light-dark(#ffffff, #1d1a2e),
+  // The purple band behind "Who it's for" and "How it works", and the example chart
+  // (workout bars, headache line)
   band: light-dark(#5c4893, #2f2459),
   on-band: light-dark(#ffffff, #ebebeb),
-  bubble: light-dark(#ffffff, #1f1d29),
-  headline: light-dark(#5c4893, #b9acfb),
-  pill: light-dark(#5c4893, #b9acfb),
-  on-pill: light-dark(#ffffff, #1d1a2e),
   bar: light-dark(#9a88d8, #7a64c2),
   bar-hover: light-dark(#7a64c2, #9d8ae0),
-  ache: light-dark(#b5481f, #e0795a),
+  ache: light-dark(#b54436, #e17666),
   // Elevation: a soft shade plus a hairline edge
   shadow-sm: (
     0 1px 3px light-dark(rgb(22 24 38 / 12%), transparent),
@@ -45,15 +43,12 @@ $lp-bg: var(--lp-bg);
 $lp-surface: var(--lp-surface);
 $lp-text: var(--lp-text);
 $lp-accent: var(--lp-accent);
+$lp-on-accent: var(--lp-on-accent);
 $lp-divider: var(--lp-divider);
 $lp-neutral-300: var(--lp-neutral-300);
 $lp-neutral-400: var(--lp-neutral-400);
 $lp-band: var(--lp-band);
 $lp-on-band: var(--lp-on-band);
-$lp-bubble: var(--lp-bubble);
-$lp-headline: var(--lp-headline);
-$lp-pill: var(--lp-pill);
-$lp-on-pill: var(--lp-on-pill);
 $lp-bar: var(--lp-bar);
 $lp-bar-hover: var(--lp-bar-hover);
 $lp-ache: var(--lp-ache);
