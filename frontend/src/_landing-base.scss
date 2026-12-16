@@ -1,6 +1,6 @@
 @use 'landing-variables' as *;
 
-// Landing page base: palette, type and the shared building blocks (buttons, tags, cards).
+// Landing page base: palette, type, the shared building blocks (buttons, section headings) and the header.
 // Global so it doesn't count against the per-component style budget, but scoped to .landing
 // so none of it reaches the app. Page layout lives in layout/landingpage/landingpage.scss.
 
@@ -14,72 +14,138 @@
   font-size: 15px;
   line-height: 1.55;
 
-  :where(h1, h2, h3) { font-weight: $lp-heading-weight; line-height: 1.12; letter-spacing: -0.015em; margin: 0; }
+  :where(h1, h2, h3) { font-weight: 500; line-height: 1.2; letter-spacing: 0; margin: 0; }
   :where(p) { margin: 0; }
   :where(a) { color: $lp-accent; }
   :focus-visible { outline: 2px solid $lp-accent; outline-offset: 2px; }
   ::selection { background: color-mix(in srgb, $lp-accent 30%, transparent); }
   .mat-icon { width: 1em; height: 1em; font-size: 1em; }
 
-  .rule { @include lp-fading-rule; }
-
-  // — buttons: outlined, never filled —
-  .btn {
+  // — buttons: pills, filled for the main action, outlined for the rest —
+  .pill {
     display: inline-flex;
     align-items: center;
     justify-content: center;
-    gap: 6px;
-    padding: 6px 10px;
+    min-height: 48px;
+    padding: 0 24px;
     border: 1px solid transparent;
-    border-radius: $lp-radius-md;
-    background: transparent;
-    color: $lp-text;
-    font: $lp-heading-weight 14px/1.2 $lp-font;
+    border-radius: 999px;
+    font: 500 15px/1.2 $lp-font;
     text-decoration: none;
     cursor: pointer;
-    .mat-icon { font-size: 18px; }
   }
-  .btn-primary {
+  .pill-filled {
+    background: $lp-accent;
+    color: $lp-on-accent;
+    &:hover { filter: brightness(1.08); }
+  }
+  .pill-outline {
+    border-color: color-mix(in srgb, $lp-text 35%, transparent);
+    background: transparent;
     color: $lp-accent;
-    border-color: $lp-accent;
-    &:hover { background: color-mix(in srgb, $lp-accent 12%, transparent); }
-    &:active { background: color-mix(in srgb, $lp-accent 22%, transparent); }
+    &:hover { background: color-mix(in srgb, $lp-accent 10%, transparent); }
   }
-  .btn-secondary { border-color: $lp-divider; }
-  .btn-secondary, .btn-icon, .btn-ghost {
-    &:hover { background: color-mix(in srgb, $lp-text 7%, transparent); }
-    &:active { background: color-mix(in srgb, $lp-text 14%, transparent); }
-  }
-  .btn-ghost { padding-inline: 10px; }
-  .btn-icon { width: 44px; height: 44px; padding: 0; .mat-icon { font-size: 22px; } }
-  .btn-large { min-height: 48px; padding: 11px 18px; font-size: 15px; }
-
-  // — tags and cards —
-  .tag {
+  .btn-icon, .btn-ghost {
     display: inline-flex;
     align-items: center;
-    gap: 6px;
-    align-self: flex-start;
-    padding: 3px 10px;
-    border-radius: 6px;
-    font-size: 11px;
-    letter-spacing: 0.02em;
+    justify-content: center;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $lp-text;
+    font: 500 15px/1.2 $lp-font;
+    cursor: pointer;
+    &:hover { background: color-mix(in srgb, $lp-text 8%, transparent); }
   }
-  .tag-small { padding-block: 1px; }
-  .tag-accent { background: $lp-accent-800; color: $lp-accent-100; }
-  .tag-neutral { background: $lp-neutral-800; color: $lp-neutral-100; }
-  .tag-outline { border: 1px solid $lp-accent; color: $lp-accent; padding-block: 0; }
-  .card {
+  .btn-icon { width: 44px; height: 44px; .mat-icon { font-size: 20px; } }
+  .btn-ghost { min-height: 40px; padding: 0 12px; }
+
+  // — section headings: a small uppercase label over a serif title —
+  .eyebrow {
+    font-size: 13px;
+    font-weight: 500;
+    letter-spacing: 0.08em;
+    text-transform: uppercase;
+  }
+  .section-title {
+    font-family: $lp-serif;
+    font-size: clamp(28px, 4vw, 38px);
+    font-weight: 600;
+    text-wrap: balance;
+  }
+
+  // — header: sticky, see-through and blurred —
+  .site-header {
+    position: sticky;
+    top: 0;
+    z-index: 20;
+    background: color-mix(in srgb, $lp-bg 82%, transparent);
+    backdrop-filter: blur(12px);
+    box-shadow: 0 1px 0 $lp-divider;
+  }
+  .nav {
+    max-width: $lp-max-width;
+    margin: 0 auto;
+    display: flex;
+    align-items: center;
+    gap: 28px;
+    padding: 10px $lp-gutter;
+  }
+  .brand {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    margin-right: auto;
+    color: $lp-text;
+    text-decoration: none;
+    font-size: 19px;
+    font-weight: 500;
+    img { width: 28px; height: 28px; }
+  }
+  .nav-links {
+    display: flex;
+    gap: 24px;
+    a { color: $lp-neutral-300; text-decoration: none; &:hover { color: $lp-text; } }
+  }
+  .nav-actions { display: flex; align-items: center; gap: 4px; }
+  .mobile-menu {
+    position: absolute;
+    top: 100%;
+    left: 0;
+    right: 0;
+    height: calc(100dvh - 64px);
+    box-sizing: border-box;
     display: flex;
     flex-direction: column;
-    gap: 14px;
-    margin: 0;
-    border-radius: $lp-radius-lg;
+    gap: 2px;
+    padding: 8px 16px 24px;
     background: $lp-surface;
   }
-  .elev-sm { box-shadow: $lp-shadow-sm; }
-  .elev-md { box-shadow: $lp-shadow-md; }
-  .elev-lg { box-shadow: $lp-shadow-lg; }
-  .muted { font-size: 13px; color: $lp-neutral-400; }
-  .muted-small { font-size: 12px; color: $lp-neutral-500; }
+  .mobile-links { display: flex; flex-direction: column; gap: 2px; }
+  .mobile-title { padding: 12px 12px 6px; font-size: 14px; font-weight: 500; color: $lp-neutral-300; }
+  .mobile-links a, .mobile-theme {
+    display: flex;
+    align-items: center;
+    gap: 14px;
+    min-height: 52px;
+    padding: 0 14px;
+    border: 0;
+    border-radius: 999px;
+    background: transparent;
+    color: $lp-text;
+    font: inherit;
+    font-size: 16px;
+    text-decoration: none;
+    cursor: pointer;
+    &:hover { background: $lp-bg; }
+    .mat-icon { font-size: 20px; color: $lp-neutral-300; }
+  }
+  .mobile-actions { margin-top: auto; display: flex; flex-direction: column; gap: 12px; }
+
+  @media (max-width: #{$lp-wide - 1}) {
+    .nav-links, .theme-toggle { display: none; }
+  }
+  @media (min-width: $lp-wide) {
+    .menu-toggle, .mobile-menu { display: none; }
+  }
 }

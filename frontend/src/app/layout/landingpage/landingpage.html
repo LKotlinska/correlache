@@ -12,22 +12,17 @@
       </div>
       <div class="nav-actions">
         <button
-          class="btn btn-icon"
+          class="btn-icon theme-toggle"
           type="button"
-          [attr.aria-label]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
-          [attr.title]="theme.isDark() ? 'Switch to light mode' : 'Switch to dark mode'"
+          [attr.aria-label]="themeLabel()"
+          [attr.title]="themeLabel()"
           (click)="theme.toggle()"
         >
-          <mat-icon aria-hidden="true">{{ theme.isDark() ? 'light_mode' : 'dark_mode' }}</mat-icon>
+          <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon>
         </button>
-        <button class="btn btn-ghost sign-in" type="button" (click)="openDialog('login')">
-          Sign in
-        </button>
-        <button class="btn btn-primary nav-cta" type="button" (click)="openDialog('register')">
-          Start your diary
-        </button>
+        <button class="btn-ghost" type="button" (click)="openDialog('login')">Sign in</button>
         <button
-          class="btn btn-icon menu-toggle"
+          class="btn-icon menu-toggle"
           type="button"
           [attr.aria-label]="menuOpen() ? 'Close menu' : 'Open menu'"
           aria-controls="landing-menu"
@@ -38,10 +33,10 @@
         </button>
       </div>
     </nav>
-    <div class="rule"></div>
     @if (menuOpen()) {
       <div class="mobile-menu" id="landing-menu">
-        <nav class="mobile-links" aria-label="On this page">
+        <nav class="mobile-links" aria-labelledby="landing-menu-title">
+          <span class="mobile-title" id="landing-menu-title">On this page</span>
           <a href="#who" (click)="scrollTo($event, who)">
             <mat-icon aria-hidden="true">group</mat-icon>Who it's for
           </a>
@@ -52,11 +47,15 @@
             <mat-icon aria-hidden="true">stethoscope</mat-icon>Talk to your doctor
           </a>
         </nav>
+        <button class="mobile-theme" type="button" (click)="theme.toggle()">
+          <mat-icon aria-hidden="true">{{ themeIcon() }}</mat-icon
+          >{{ themeLabel() }}
+        </button>
         <div class="mobile-actions">
-          <button class="btn btn-primary btn-large" type="button" (click)="openDialog('register')">
+          <button class="pill pill-filled" type="button" (click)="openDialog('register')">
             Start your diary
           </button>
-          <button class="btn btn-secondary btn-large" type="button" (click)="openDialog('login')">
+          <button class="pill pill-outline" type="button" (click)="openDialog('login')">
             Sign in
           </button>
         </div>
@@ -66,132 +65,89 @@
 
   <main>
     <section class="hero" #top>
-      <div class="hero-glow" aria-hidden="true"></div>
-      <div class="hero-grid">
-        <div class="hero-copy">
-          <span class="tag tag-accent">
-            <mat-icon aria-hidden="true">menu_book</mat-icon>Headache &amp; workout diary
-          </span>
-          <h1>Headaches have patterns. Find yours.</h1>
-          <p class="lead">
-            Log your headaches and workouts in one place, and see what they have in common - week by
-            week.
-          </p>
-          <div class="hero-actions">
-            <button
-              class="btn btn-primary btn-large"
-              type="button"
-              (click)="openDialog('register')"
-            >
-              Start your diary<mat-icon aria-hidden="true">arrow_forward</mat-icon>
-            </button>
-            <a class="btn btn-secondary btn-large" href="#how" (click)="scrollTo($event, how)">
-              See how it works
-            </a>
-          </div>
-          <ul class="perks">
-            <li><mat-icon aria-hidden="true">check</mat-icon>Free</li>
-            <li><mat-icon aria-hidden="true">lock</mat-icon>Private</li>
-            <li><mat-icon aria-hidden="true">timer</mat-icon>Quick to set up</li>
-          </ul>
-        </div>
-
-        <!-- Illustration of the diary: one week with a workout and the headache after it -->
-        <div class="hero-preview" aria-hidden="true">
-          <div class="card elev-md week-card">
-            <div class="week-head">
-              <span class="muted">Week of 2 Nov</span>
-              <span class="tag tag-neutral">This week</span>
-            </div>
-            <div class="week-days">
-              @for (d of week; track d.day) {
-                <div class="day" [class.selected]="d.selected">
-                  <span class="day-name">{{ d.day }}</span>
-                  <span class="day-date">{{ d.date }}</span>
-                  <span class="day-marks">
-                    @if (d.workout) {
-                      <span class="mark mark-workout"></span>
-                    }
-                    @if (d.headache) {
-                      <span class="mark mark-headache"></span>
-                    }
-                  </span>
-                </div>
-              }
-            </div>
-            <div class="entries">
-              <div class="entry">
-                <span class="entry-icon entry-icon-workout"
-                  ><mat-icon>fitness_center</mat-icon></span
-                >
-                <div class="entry-text">
-                  <span>Upper body · 45 min</span>
-                  <span class="tag tag-accent tag-small">Neck &amp; traps</span>
-                </div>
-              </div>
-              <div class="entry">
-                <span class="entry-icon entry-icon-headache"><mat-icon>bolt</mat-icon></span>
-                <div class="entry-text">
-                  <span>Headache · 5/10 · 3 h after</span>
-                  <span class="tag tag-outline tag-small">Tension pattern</span>
-                </div>
-              </div>
-            </div>
-          </div>
-          <div class="card elev-lg insight-card">
-            <mat-icon>trending_up</mat-icon>
-            <span>Headaches often start within 4 h of upper-body sessions.</span>
-          </div>
-        </div>
-      </div>
-    </section>
-
-    <section class="section" id="who" #who>
-      <div class="section-head">
-        <p class="eyebrow">Who it's for</p>
-        <h2 class="section-title">Sounds familiar?</h2>
-      </div>
-      <div class="personas">
-        @for (p of personas; track p.who) {
-          <figure class="card elev-sm persona">
-            <mat-icon aria-hidden="true">{{ p.icon }}</mat-icon>
-            <blockquote>{{ p.quote }}</blockquote>
-            <figcaption>{{ p.who }}</figcaption>
-          </figure>
-        }
-      </div>
-    </section>
-
-    <section class="section" id="how" #how>
-      <div class="section-head section-head-split">
-        <div>
-          <p class="eyebrow">How it works</p>
-          <h2 class="section-title">Four steps to your patterns.</h2>
-        </div>
-        <p class="section-aside">
-          Give it about a month of entries, and the connections start to show.
+      <div class="hero-copy">
+        <p class="hero-eyebrow">Headache &amp; workout diary</p>
+        <h1>Headaches<br />have patterns.<br />Find yours.</h1>
+        <p class="lead">
+          Log your headaches and workouts in one place,<br />and see what they have in common.
         </p>
+        <div class="hero-actions">
+          <button class="pill pill-filled" type="button" (click)="openDialog('register')">
+            Start your diary
+          </button>
+          <a class="pill pill-outline" href="#how" (click)="scrollTo($event, how)">
+            See how it works
+          </a>
+        </div>
       </div>
-      <ol class="steps">
-        @for (s of steps; track s.n) {
-          <li class="step">
-            <div class="step-number">
-              <span>{{ s.n }}</span>
-              <span class="step-line" aria-hidden="true"></span>
-            </div>
-            <mat-icon class="step-icon" aria-hidden="true">{{ s.icon }}</mat-icon>
-            <h3>{{ s.title }}</h3>
-            <p>{{ s.text }}</p>
-          </li>
-        }
-      </ol>
+
+      <div
+        class="hero-preview"
+        role="img"
+        aria-label="Example: a neck and traps workout on Monday, followed by a tension headache on Tuesday. This happened 4 times this month."
+      >
+        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden="true">
+          <path d="M20 34 C 20 70, 26 82, 37 82" />
+        </svg>
+        <div class="entry entry-workout float">
+          <span class="entry-icon"><mat-icon>fitness_center</mat-icon></span>
+          <span class="entry-text"><span>Neck &amp; traps</span><span>Monday, 18:00</span></span>
+        </div>
+        <span class="entry-link">Next day, 4 times this month</span>
+        <div class="entry entry-headache float float-late">
+          <span class="entry-icon"><mat-icon>bolt</mat-icon></span>
+          <span class="entry-text"><span>Tension headache</span><span>Tuesday, 14:00</span></span>
+        </div>
+      </div>
     </section>
 
-    <section class="doctor" id="doctor" #doctor>
-      <div class="doctor-band">
+    <div class="band">
+      <section class="section who" id="who" #who>
+        <div class="section-head">
+          <p class="eyebrow">Who it's for</p>
+          <h2 class="section-title">Sounds familiar?</h2>
+        </div>
+        <div class="personas">
+          @for (p of personas; track p.who) {
+            <figure class="persona">
+              <blockquote>{{ p.quote }}</blockquote>
+              <figcaption>{{ p.who }}</figcaption>
+            </figure>
+          }
+        </div>
+      </section>
+
+      <section class="section how" id="how" #how>
+        <div class="section-head section-head-split">
+          <div>
+            <p class="eyebrow">How it works</p>
+            <h2 class="section-title">Four steps to your patterns.</h2>
+          </div>
+          <p class="section-aside">
+            Give it about a month of entries, and the connections start to show.
+          </p>
+        </div>
+        <ol class="steps">
+          @for (s of steps; track s.n) {
+            <li class="step">
+              <div class="step-number">
+                <span>{{ s.n }}</span>
+                <span class="step-line" aria-hidden="true"></span>
+              </div>
+              <mat-icon class="step-icon" aria-hidden="true">{{ s.icon }}</mat-icon>
+              <h3>{{ s.title }}</h3>
+              <p>{{ s.text }}</p>
+            </li>
+          }
+        </ol>
+      </section>
+    </div>
+
+    <div class="after-band">
+      <section class="doctor" id="doctor" #doctor>
         <div class="doctor-copy">
           <p class="eyebrow">Talk to your doctor</p>
-          <h2 class="section-title">Bring a record, not a hunch.</h2>
+          <h2 class="section-title">Bring a record,<br />not a hunch.</h2>
           <p class="doctor-text">
             A clear history of your headaches and your training gives your doctor or physiotherapist
             something specific to work with.
@@ -211,69 +167,77 @@
           </ul>
         </div>
 
-        <figure class="card elev-md chart-card">
+        <figure class="chart-card">
           <div class="chart-head">
             <h3>Workouts vs headaches</h3>
-            <span class="muted-small">Last 8 weeks</span>
+            <span>Last 8 weeks</span>
           </div>
           <p class="chart-summary">
             In your more active weeks you had <strong>1.5</strong> headaches on average, compared
             with <strong>1.0</strong> in less active weeks.
           </p>
-          <div class="chart" role="img" [attr.aria-label]="chartLabel">
-            @for (c of chart; track c.label; let i = $index) {
-              <div
-                class="bar"
-                [class.hovered]="hovered() === i"
-                [style.height.%]="c.height"
-                (mouseenter)="hovered.set(i)"
-                (mouseleave)="hovered.set(null)"
-              ></div>
-            }
-            <svg viewBox="0 0 800 190" preserveAspectRatio="none" aria-hidden="true">
-              <polyline [attr.points]="linePoints" />
-            </svg>
-          </div>
-          <div class="chart-labels" aria-hidden="true">
-            @for (c of chart; track c.label) {
-              <span>{{ c.label }}</span>
-            }
-          </div>
-          <div class="chart-foot">
-            <div class="legend">
-              <span><span class="swatch-bar"></span>Workouts</span>
-              <span><span class="swatch-line"></span>Headaches</span>
+          <div class="chart-body">
+            <div class="chart-axis" aria-hidden="true">
+              <span>6</span><span>4</span><span>2</span><span>0</span>
             </div>
-            <span class="hover-text">{{ hoverText() }}</span>
+            <div class="chart-plot">
+              <div class="chart" role="img" [attr.aria-label]="chartLabel">
+                @for (c of chart; track c.label; let i = $index) {
+                  <div
+                    class="bar"
+                    [class.hovered]="hovered() === i"
+                    [style.height.%]="c.height"
+                    (mouseenter)="hovered.set(i)"
+                    (mouseleave)="hovered.set(null)"
+                    (click)="hovered.set(i)"
+                  ></div>
+                }
+                <svg viewBox="0 0 800 190" preserveAspectRatio="none" aria-hidden="true">
+                  <polyline [attr.points]="linePoints" />
+                </svg>
+                @for (d of dots; track $index) {
+                  <span class="dot" [style.left.%]="d.left" [style.bottom.%]="d.bottom"></span>
+                }
+              </div>
+              <div class="chart-labels" aria-hidden="true">
+                @for (c of chart; track c.label) {
+                  <span>{{ c.label }}</span>
+                }
+              </div>
+            </div>
           </div>
+          <div class="legend">
+            <span><span class="swatch swatch-ache"></span>Headaches</span>
+            <span><span class="swatch swatch-bar"></span>Workouts</span>
+          </div>
+          @if (hoverText()) {
+            <p class="hover-text">{{ hoverText() }}</p>
+          }
           <figcaption>Example data</figcaption>
         </figure>
-      </div>
-    </section>
+      </section>
 
-    <section class="section closing">
-      <div>
-        <h2 class="section-title">Start with your next headache.</h2>
-        <p class="closing-text">Free, private, and ready in two minutes.</p>
-      </div>
-      <button class="btn btn-primary btn-large" type="button" (click)="openDialog('register')">
-        Start your diary<mat-icon aria-hidden="true">arrow_forward</mat-icon>
-      </button>
-    </section>
+      <section class="closing">
+        <div>
+          <h2 class="section-title">Start with your<br />next headache.</h2>
+          <p class="closing-text">Free, private, and ready in two minutes.</p>
+        </div>
+        <button class="pill pill-filled" type="button" (click)="openDialog('register')">
+          Start your diary
+        </button>
+      </section>
+    </div>
   </main>
 
   <footer class="site-footer">
-    <div class="rule"></div>
-    <div class="footer-inner">
-      <div class="footer-note">
-        <img src="favicon.svg" alt="" />
-        <span>© 2026 Laura Greta Kotlinska · Student examination project</span>
-      </div>
-      <nav class="footer-links" aria-label="Footer">
-        <button type="button" (click)="openDialog('privacy')">Privacy</button>
-        <button type="button" (click)="openDialog('terms')">Terms</button>
-        <button type="button" (click)="openDialog('about')">About</button>
-      </nav>
-    </div>
+    <nav class="footer-links" aria-label="Footer">
+      <button type="button" (click)="openDialog('privacy')">Privacy</button>
+      <button type="button" (click)="openDialog('terms')">Terms</button>
+      <button type="button" (click)="openDialog('about')">About</button>
+    </nav>
+    <p class="footer-note">
+      <span>Student examination project</span>
+      <span>© 2026 Laura Greta Kotlinska</span>
+    </p>
   </footer>
 </div>

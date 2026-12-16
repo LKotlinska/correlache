@@ -1,218 +1,139 @@
 @use '../../../landing-variables' as *;
 
-// Landing page layout. The palette, type, buttons, tags and cards are in _landing-base.scss (global, scoped to .landing).
-
-// — header —
-.site-header {
-  position: sticky;
-  top: 0;
-  z-index: 20;
-  background: color-mix(in srgb, $lp-bg 82%, transparent);
-  backdrop-filter: blur(12px);
-}
-.nav {
-  max-width: $lp-max-width;
-  margin: 0 auto;
-  display: flex;
-  align-items: center;
-  gap: 28px;
-  padding: 12px $lp-gutter;
-}
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  margin-right: auto;
-  color: $lp-text;
-  text-decoration: none;
-  font-size: 17px;
-  font-weight: 500;
-  img { width: 26px; height: 26px; }
-}
-.nav-links {
-  display: flex;
-  gap: 24px;
-  font-size: 14px;
-  a { color: $lp-neutral-400; text-decoration: none; &:hover { color: $lp-text; } }
-}
-.nav-actions { display: flex; align-items: center; gap: 8px; }
-.mobile-menu {
-  position: absolute;
-  top: 100%;
-  left: 0;
-  right: 0;
-  height: calc(100dvh - 68px);
-  box-sizing: border-box;
-  display: flex;
-  flex-direction: column;
-  padding: 12px 16px 24px;
-  background: $lp-bg;
-}
-.mobile-links a {
-  display: flex;
-  align-items: center;
-  gap: 14px;
-  min-height: 52px;
-  padding: 0 8px;
-  border-radius: $lp-radius-md;
-  color: $lp-text;
-  text-decoration: none;
-  font-size: 17px;
-  &:hover { background: $lp-surface; }
-  .mat-icon { font-size: 20px; color: $lp-accent; }
-}
-.mobile-actions { margin-top: auto; display: flex; flex-direction: column; gap: 10px; }
+// Landing page layout. The palette, type, buttons, section headings and header are in _landing-base.scss (global, scoped to .landing).
 
 @media (max-width: #{$lp-wide - 1}) {
-  .nav-links, .nav-actions .nav-cta { display: none; }
   .chart-labels span:nth-child(even) { visibility: hidden; }
-}
-@media (min-width: $lp-wide) {
-  .nav-actions .menu-toggle, .mobile-menu { display: none; }
+  .chart-plot .chart { height: 120px; }
 }
 
-// — sections —
-.section, .hero-grid {
+// — hero: copy beside two diary entries joined by a dashed line —
+.hero, .section {
   max-width: $lp-max-width;
   margin: 0 auto;
   box-sizing: border-box;
-}
-.section {
-  padding: $lp-section-padding $lp-gutter;
   scroll-margin-top: 64px;
 }
-.section-head {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-  max-width: 560px;
-  margin-bottom: 28px;
-}
-.section-head-split {
-  flex-flow: row wrap;
-  justify-content: space-between;
-  align-items: flex-end;
-  max-width: none;
-  margin-bottom: clamp(28px, 5vw, 48px);
-  > div { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
-}
-.eyebrow {
-  font-size: 13px;
-  letter-spacing: 0.08em;
-  text-transform: uppercase;
-  color: $lp-accent;
-}
-.section-title { font-size: clamp(28px, 4vw, 38px); letter-spacing: -0.025em; text-wrap: balance; }
-.section-aside { max-width: 340px; color: $lp-neutral-400; text-wrap: pretty; }
-
-// — hero —
-.hero { position: relative; scroll-margin-top: 64px; }
-.hero-glow {
-  position: absolute;
-  inset: -120px 0 auto;
-  height: 620px;
-  background: radial-gradient(60% 70% at 78% 30%, color-mix(in srgb, $lp-accent 16%, transparent), transparent 70%);
-  pointer-events: none;
-}
-.hero-grid {
-  position: relative;
+.hero {
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 420px), 1fr));
-  gap: clamp(40px, 6vw, 64px);
+  gap: clamp(48px, 6vw, 64px);
   align-items: center;
-  padding: clamp(36px, 8vw, 88px) $lp-gutter clamp(48px, 9vw, 96px);
+  padding: clamp(48px, 9vw, 96px) $lp-gutter clamp(56px, 8vw, 96px);
 }
-.hero-copy {
-  display: flex;
-  flex-direction: column;
-  gap: 22px;
-  max-width: 540px;
-  h1 { font-size: clamp(38px, 6vw, 60px); line-height: 1.04; letter-spacing: -0.03em; text-wrap: balance; }
+.hero-copy { max-width: 560px; }
+.hero-eyebrow { text-transform: uppercase; font-weight: 500; font-size: clamp(16px, 1.6vw, 18px); letter-spacing: 0.01em; }
+h1 {
+  margin: 0.4em 0 0.5em;
+  font-family: $lp-serif;
+  font-weight: 650;
+  font-size: clamp(40px, 5.5vw, 64px);
+  line-height: 1.08;
+  color: $lp-accent;
 }
-.lead { max-width: 460px; font-size: 17px; color: $lp-neutral-300; text-wrap: pretty; }
-.hero-actions {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 12px;
-  margin-top: 6px;
-  .btn { flex: 1 1 180px; }
-}
-.perks, .checklist {
-  list-style: none;
-  margin: 0;
-  padding: 0;
-  display: flex;
-  li { display: flex; align-items: center; gap: 6px; }
-  .mat-icon { color: $lp-accent; }
-}
-.perks { flex-wrap: wrap; gap: 8px 18px; margin-top: 4px; font-size: 13px; color: $lp-neutral-400; }
+.lead { font-weight: 500; font-size: clamp(16px, 1.8vw, 19px); line-height: 1.5; }
+.hero-actions { display: flex; flex-wrap: wrap; gap: 14px; margin-top: 32px; }
 
-.hero-preview { display: flex; flex-direction: column; gap: 12px; }
-.week-card { padding: clamp(14px, 4vw, 20px); }
-.week-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; }
-.week-days { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; }
-.day {
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 6px;
-  padding: 8px 0;
-  border-radius: $lp-radius-md;
-  font-size: 14px;
-  &.selected { background: $lp-accent-900; }
+.hero-preview {
+  position: relative;
+  width: 100%;
+  max-width: 500px;
+  height: 230px;
+  justify-self: center;
+  svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+    fill: none;
+    stroke: $lp-neutral-400;
+    stroke-width: 1.5;
+    stroke-dasharray: 4 5;
+  }
+  path { vector-effect: non-scaling-stroke; }
 }
-.day-name { font-size: 11px; color: $lp-neutral-500; }
-.day-marks { display: flex; gap: 3px; height: 6px; }
-.mark { width: 6px; height: 6px; border-radius: 50%; }
-.mark-workout { background: $lp-accent; }
-.mark-headache { background: $lp-neutral-200; }
-.entries { display: flex; flex-direction: column; gap: 8px; }
 .entry {
+  position: absolute;
+  width: 64%;
+  box-sizing: border-box;
   display: flex;
   align-items: center;
   gap: 12px;
-  padding: 12px;
-  border-radius: $lp-radius-md;
-  background: $lp-bg;
-  font-size: 14px;
+  padding: 12px 14px;
+  border-radius: 12px;
+  background: $lp-surface;
+  box-shadow: $lp-shadow-sm;
+  --tone: #{$lp-bar};
 }
+.entry-workout { left: 0; top: 0; }
+.entry-headache { right: 0; bottom: 0; --tone: #{$lp-ache}; }
 .entry-icon {
   display: grid;
   place-items: center;
   flex: none;
-  width: 34px;
-  height: 34px;
-  border-radius: $lp-radius-md;
-  .mat-icon { font-size: 18px; }
+  width: 36px;
+  height: 36px;
+  border-radius: 10px;
+  background: color-mix(in srgb, var(--tone) 22%, transparent);
+  color: var(--tone);
+  .mat-icon { font-size: 19px; }
 }
-.entry-icon-workout { background: $lp-accent-900; color: $lp-accent-300; }
-.entry-icon-headache { background: $lp-neutral-800; color: $lp-neutral-200; }
-.entry-text { display: flex; flex-direction: column; align-items: flex-start; gap: 4px; min-width: 0; }
-.hero-preview .insight-card {
-  flex-direction: row;
-  align-items: center;
-  gap: 12px;
-  margin-left: clamp(16px, 8%, 48px);
-  padding: 14px 16px;
-  font-size: 13px;
-  color: $lp-neutral-200;
-  .mat-icon { flex: none; font-size: 20px; color: $lp-accent; }
+.entry-text {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  font-size: 14px;
+  font-weight: 500;
+  span + span { font-size: 12px; font-weight: 400; color: $lp-neutral-400; }
 }
+.entry-link {
+  position: absolute;
+  left: 27%;
+  top: 42%;
+  padding: 4px 10px;
+  border: 1px solid $lp-divider;
+  border-radius: 999px;
+  background: $lp-bg;
+  font-size: 12px;
+  white-space: nowrap;
+  color: $lp-neutral-300;
+}
+.float { animation: float 4s ease-in-out infinite; }
+.float-late { animation-duration: 5s; animation-delay: -2s; }
+@keyframes float { 50% { translate: 0 -6px; } }
+@media (prefers-reduced-motion: reduce) { .float { animation: none; } }
 
-// — who it's for —
-.personas {
-  display: grid;
-  grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr));
+// — the purple band: who it's for, how it works —
+.band { background: $lp-band; color: $lp-on-band; }
+.who { padding: clamp(56px, 8vw, 88px) $lp-gutter clamp(32px, 5vw, 48px); }
+.how { padding: clamp(32px, 5vw, 48px) $lp-gutter clamp(56px, 8vw, 88px); }
+.band :is(.eyebrow, .section-aside, .step-number, .step p) { opacity: 0.85; }
+.section-head { display: flex; flex-direction: column; gap: 10px; max-width: 560px; margin-bottom: 28px; }
+.section-head-split {
+  flex-flow: row wrap;
+  justify-content: space-between;
+  align-items: flex-end;
   gap: 12px;
+  max-width: none;
+  margin-bottom: clamp(28px, 5vw, 48px);
+  > div { display: flex; flex-direction: column; gap: 10px; max-width: 560px; }
 }
+.section-aside { max-width: 340px; text-wrap: pretty; }
+.personas { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 280px), 1fr)); gap: 12px; }
 .persona {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  margin: 0;
   padding: clamp(18px, 4vw, 24px);
-  > .mat-icon { font-size: 22px; color: $lp-accent; }
-  blockquote { flex: 1; margin: 0; font-size: 16px; color: $lp-neutral-200; text-wrap: pretty; }
-  figcaption { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: $lp-neutral-500; }
+  border-radius: 14px;
+  background: $lp-surface;
+  color: $lp-text;
+  blockquote { flex: 1; margin: 0; font-size: 16px; text-wrap: pretty; }
+  figcaption { font-size: 12px; letter-spacing: 0.06em; text-transform: uppercase; color: $lp-neutral-400; }
 }
-
-// — how it works —
 .steps {
   list-style: none;
   margin: 0;
@@ -226,55 +147,54 @@
   flex-direction: column;
   gap: 12px;
   h3 { font-size: 18px; }
-  p { font-size: 14px; line-height: 1.6; color: $lp-neutral-400; text-wrap: pretty; }
+  p { font-size: 14px; line-height: 1.6; text-wrap: pretty; }
 }
-.step-number {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-size: 13px;
-  font-variant-numeric: tabular-nums;
-  color: $lp-accent;
-}
-.step-line { flex: 1; height: 1px; background: linear-gradient(to right, $lp-accent-700, transparent); }
-.step .step-icon { margin-top: 6px; font-size: 24px; color: $lp-neutral-200; }
+.step-number { display: flex; align-items: center; gap: 12px; font-size: 13px; font-variant-numeric: tabular-nums; }
+.step-line { flex: 1; height: 1px; background: color-mix(in srgb, $lp-on-band 35%, transparent); }
+.step-icon { margin-top: 6px; font-size: 24px; }
 
-// — for your doctor —
-.doctor { padding: 16px clamp(12px, 3vw, 24px) $lp-section-padding; scroll-margin-top: 64px; }
-.doctor-band {
-  max-width: $lp-max-width;
-  margin: 0 auto;
-  box-sizing: border-box;
+// — for your doctor, then the closing call to action —
+.after-band {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: clamp(56px, 8vw, 88px);
+  padding: clamp(56px, 8vw, 96px) clamp(12px, 3vw, 24px) 48px;
+  > section { width: 100%; max-width: $lp-max-width; box-sizing: border-box; }
+}
+.doctor {
+  scroll-margin-top: 72px;
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 380px), 1fr));
-  gap: clamp(28px, 5vw, 48px);
+  gap: clamp(32px, 5vw, 56px);
   align-items: center;
-  padding: clamp(20px, 5vw, 56px);
+  padding: clamp(24px, 5vw, 56px);
   border-radius: 20px;
-  background: radial-gradient(90% 120% at 0% 0%, $lp-section-glow, $lp-section 60%);
+  background: color-mix(in srgb, $lp-accent 12%, $lp-bg);
 }
 .doctor-copy {
+  max-width: 460px;
+  .eyebrow { margin-bottom: 0.75em; color: $lp-accent; }
+}
+.doctor-text { margin-top: 1em; font-size: 16px; line-height: 1.6; }
+.checklist {
+  list-style: none;
+  margin: 1.5em 0 0;
+  padding: 0;
   display: flex;
   flex-direction: column;
-  gap: 16px;
-  max-width: 440px;
-  .eyebrow, .mat-icon { color: $lp-accent-300; }
-}
-.doctor-text { font-size: 16px; line-height: 1.6; color: $lp-neutral-200; text-wrap: pretty; }
-.checklist {
-  flex-direction: column;
   gap: 10px;
-  margin-top: 8px;
-  font-size: 14px;
-  color: $lp-neutral-200;
-  li { gap: 10px; }
-  .mat-icon { font-size: 18px; }
+  li { display: flex; align-items: center; gap: 10px; }
+  .mat-icon { flex: none; font-size: 19px; color: $lp-accent; }
 }
 
-.doctor-band .chart-card {
-  padding: clamp(14px, 4vw, 22px);
-  background: $lp-bg;
-  figcaption { font-size: 11px; color: $lp-neutral-500; }
+.chart-card {
+  margin: 0;
+  padding: clamp(14px, 4vw, 20px);
+  border-radius: 12px;
+  background: $lp-surface;
+  box-shadow: $lp-shadow-sm;
+  figcaption { margin-top: 4px; font-size: 12px; text-align: center; }
 }
 .chart-head {
   display: flex;
@@ -282,102 +202,107 @@
   justify-content: space-between;
   align-items: baseline;
   gap: 12px;
-  h3 { font-size: 16px; }
+  margin-bottom: 0.75em;
+  h3 { font-size: 18px; }
+  span { font-size: 13px; color: $lp-neutral-400; }
 }
 .chart-summary {
+  margin-bottom: 1em;
+  padding: clamp(0.6em, 2vw, 0.75em) clamp(0.8em, 2vw, 1em);
+  border-radius: 12px;
+  background: $lp-bg;
   font-size: 14px;
-  color: $lp-neutral-300;
-  strong { color: $lp-text; font-weight: 500; }
+  line-height: 1.45;
+  strong { font-weight: 600; }
 }
+.chart-body { display: flex; gap: 8px; }
+.chart-axis {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  padding-top: 2px;
+  font-size: 11px;
+  text-align: right;
+  color: $lp-neutral-400;
+}
+.chart-plot { flex: 1; min-width: 0; }
 .chart, .chart-labels {
   display: grid;
   grid-template-columns: repeat(8, minmax(0, 1fr));
-  gap: clamp(5px, 1.5vw, 10px);
+  gap: clamp(6px, 2vw, 12px);
 }
 .chart {
   position: relative;
   height: 190px;
   align-items: end;
-  background: repeating-linear-gradient(to top, color-mix(in srgb, $lp-text 7%, transparent) 0 1px, transparent 1px 31.6px);
-  svg {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    overflow: visible;
-    pointer-events: none;
-  }
-  polyline {
-    fill: none;
-    stroke: $lp-neutral-100;
-    stroke-width: 2;
-    stroke-linejoin: round;
-    vector-effect: non-scaling-stroke;
-  }
+  background: repeating-linear-gradient(to top, color-mix(in srgb, $lp-text 10%, transparent) 0 1px, transparent 1px 33.333%);
+  svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; pointer-events: none; }
+  polyline { fill: none; stroke: $lp-ache; stroke-width: 2.5; stroke-linejoin: round; vector-effect: non-scaling-stroke; }
 }
 .bar {
-  border-radius: $lp-radius-sm $lp-radius-sm 0 0;
-  background: $lp-accent-700;
+  border-radius: 3px 3px 0 0;
+  background: $lp-bar;
   transition: background 0.15s;
-  &.hovered { background: $lp-accent-500; }
+  &.hovered { background: $lp-bar-hover; }
 }
-.chart-labels { font-size: 10px; white-space: nowrap; text-align: center; color: $lp-neutral-500; }
-.chart-foot {
-  display: flex;
-  flex-wrap: wrap;
-  justify-content: space-between;
-  align-items: center;
-  gap: 12px;
-  min-height: 20px;
-  font-size: 12px;
-  color: $lp-neutral-400;
+.dot {
+  position: absolute;
+  width: 9px;
+  height: 9px;
+  margin: 0 0 -4.5px -4.5px;
+  border-radius: 50%;
+  background: $lp-ache;
+  pointer-events: none;
 }
+.chart-labels { margin-top: 6px; font-size: 10px; white-space: nowrap; text-align: center; color: $lp-neutral-400; }
 .legend {
   display: flex;
-  gap: 16px;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 10px;
+  font-size: 13px;
   > span { display: flex; align-items: center; gap: 6px; }
 }
-.swatch-bar { width: 10px; height: 10px; border-radius: 2px; background: $lp-accent-700; }
-.swatch-line { width: 14px; height: 2px; background: $lp-neutral-100; }
-.hover-text { color: $lp-neutral-300; }
+.swatch { width: 12px; height: 12px; border-radius: 50%; }
+.swatch-ache { background: $lp-ache; }
+.swatch-bar { background: $lp-bar; }
+.hover-text { margin-top: 6px; font-size: 13px; text-align: center; color: $lp-neutral-300; }
 
-// — closing call to action —
 .closing {
   display: flex;
   flex-wrap: wrap;
   justify-content: space-between;
   align-items: center;
   gap: 24px;
-  padding-bottom: clamp(56px, 9vw, 96px);
+  padding: clamp(8px, 3vw, 32px) clamp(4px, 4vw, 56px);
   > div { display: flex; flex-direction: column; gap: 10px; max-width: 520px; }
-  > .btn { flex: 1 1 200px; max-width: 320px; }
+  > .pill { flex: 1 1 200px; max-width: 320px; }
 }
-.closing-text { font-size: 16px; color: $lp-neutral-400; }
+.closing-text { font-size: 16px; color: $lp-neutral-300; }
 
 // — footer —
-.footer-inner {
-  max-width: $lp-max-width;
-  margin: 0 auto;
+.site-footer {
   display: flex;
-  flex-wrap: wrap-reverse;
-  justify-content: space-between;
+  flex-direction: column;
   align-items: center;
-  gap: 16px;
-  padding: 24px $lp-gutter 32px;
-  font-size: 13px;
-  color: $lp-neutral-500;
+  gap: 12px;
+  padding: 8px 16px 32px;
+  text-align: center;
 }
-.footer-note { display: flex; align-items: center; gap: 10px; img { width: 20px; height: 20px; } }
 .footer-links {
   display: flex;
-  gap: 20px;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
   button {
-    padding: 12px 0;
+    padding: 12px 14px;
     border: 0;
     background: none;
-    color: $lp-neutral-400;
+    color: $lp-accent;
     font: inherit;
+    font-weight: 500;
     cursor: pointer;
-    &:hover { color: $lp-text; }
+    &:hover { text-decoration: underline; }
   }
 }
+.footer-note { display: flex; flex-wrap: wrap; justify-content: center; gap: 4px 16px; font-size: 13px; }
