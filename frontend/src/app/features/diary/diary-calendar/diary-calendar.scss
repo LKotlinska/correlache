@@ -158,15 +158,15 @@
 
 .marks {
   display: flex;
-  gap: 3px;
-  height: 5px;
+  gap: 4px;
+  height: 7px;
 }
 
 // Shapes rather than colour alone tell the kinds apart
 .mark {
   flex: none;
-  width: 5px;
-  height: 5px;
+  width: 6px;
+  height: 6px;
 
   &.headache {
     background: p.$headache-mark;
